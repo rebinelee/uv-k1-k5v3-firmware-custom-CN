@@ -6,7 +6,7 @@
 
 基于 [F4HWN Fusion 固件](https://github.com/armel/uv-k1-k5v3-firmware-custom) 的汉化分支，为 UV-K1 和 UV-K5 V3（PY32F071 MCU）定制。
 
-## 最新正式版 v7.0.0-cn（实机验证中）
+## 最新正式版 v7.0.0-cn
 
 **[下载 Release](https://github.com/Rebines/uv-k1-k5v3-firmware-custom-CN/releases/latest)**
 
@@ -51,7 +51,7 @@
 
 ### 刷机（推荐）
 
-从 [Release](https://github.com/Rebines/uv-k1-k5v3-firmware-custom-CN/releases/latest) 下载 `f4hwn.fusion.bin`，使用 [UV Studio](https://armel.github.io/uvstudio/) 刷入：
+从 [Release](https://github.com/Rebines/uv-k1-k5v3-firmware-custom-CN/releases/latest) 下载 `f4hwn.fusion.v7.0.0-cn.bin`，使用 [UV Studio](https://armel.github.io/uvstudio/) 刷入：
 
 1. 手台关机 → 按住 PTT → 开机（进入 DFU 模式）
 2. 浏览器打开 UV Studio

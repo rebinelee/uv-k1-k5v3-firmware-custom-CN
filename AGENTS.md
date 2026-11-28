@@ -6,6 +6,7 @@
 
 ## Documentation
 - User-facing docs (the Chinese README section, release notes, PR descriptions) use plain Markdown: no decorative emoji in headings, bullets or links. The upstream English section of `README.md`, including its donation thanks, is kept as-is.
+- Release assets follow upstream naming and include the version: `f4hwn.<edition>.<version>.bin`, for example `f4hwn.fusion.v7.0.0-cn.bin`. Build outputs stay `f4hwn.fusion.bin`; rename only when uploading a release.
 - Release notes are written in Chinese and follow the existing structure: summary, change list, verification results (CI build and flash/RAM use), and artifact names.
 
 ## Build and verification

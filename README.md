@@ -27,14 +27,6 @@
 - 侧键动作标签改用单 token 行宏，规避预处理器按逗号切分宏参数的问题
 - 字库维持 128 字上限，未新增汉字；SetFnt 字体名（TERMINUS / ALT / 7 SEGMENT 等）保留英文
 
-## v6.3.0-cn 更新内容
-
-- 同步上游 F4HWN v6.3.0
-- 适配新版菜单分类、Full Watch 六种 RXMode、侧键动作选择器
-- 新增汉字：应、英、猎、狐、调、呼、叫、尖、始、阔（复用两个旧字库槽位，保持 128 字单字节上限）
-- 补充汉化：Full Watch 模式、Fox Hunt / Beacon / Tone Call 侧键动作、音频配置档位
-- 更新构建脚本为 `compile-firmware.sh`，CI 仍构建 Fusion 中文版
-
 ## 资源占用
 
 | 资源 | 已用 | 总容量 | 占用率 |

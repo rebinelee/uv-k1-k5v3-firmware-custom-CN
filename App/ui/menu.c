@@ -32,6 +32,7 @@
 #include "../font.h"
 #include "../font_cn.h"
 #include "../frequencies.h"
+#include "../fw_assets.h"
 #include "../helper/battery.h"
 #include "../misc.h"
 #include "../settings.h"
@@ -51,192 +52,70 @@
 #endif
 
 
-const t_menu_item MenuList[] =
+#define MENU_ITEM(name, id) id,
+const uint8_t MenuListId[] =
 {
-//   text,          menu ID
-    {"Step",        MENU_STEP          },
-    {"Power",       MENU_TXP           }, // was "TXP"
-    {"RxDCS",       MENU_R_DCS         }, // was "R_DCS"
-    {"RxCTCS",      MENU_R_CTCS        }, // was "R_CTCS"
-    {"TxDCS",       MENU_T_DCS         }, // was "T_DCS"
-    {"TxCTCS",      MENU_T_CTCS        }, // was "T_CTCS"
-    {"TxODir",      MENU_SFT_D         }, // was "SFT_D"
-    {"TxOffs",      MENU_OFFSET        }, // was "OFFSET"
-    {"W/N",         MENU_W_N           },
-#ifndef ENABLE_FEAT_F4HWN
-    {"Scramb",      MENU_SCR           }, // was "SCR"
-#endif
-    {"BusyCL",      MENU_BCL           }, // was "BCL"
-    {"Compnd",      MENU_COMPAND       },
-    {"Mode",        MENU_AM            }, // was "AM"
-#ifdef ENABLE_FEAT_F4HWN
-    {"TXLock",      MENU_TX_LOCK       }, 
-#endif
-    {"ChList",      MENU_LIST_CH       },
-    {"ChSave",      MENU_MEM_CH        }, // was "MEM-CH"
-    {"ChDele",      MENU_DEL_CH        }, // was "DEL-CH"
-    {"ChName",      MENU_MEM_NAME      },
-
-    {"ScList",       MENU_S_LIST       },
-    {"ScPri",        MENU_S_PRI        },
-    {"PriCh1",       MENU_S_PRI_CH_1   },
-    {"PriCh2",       MENU_S_PRI_CH_2   },
-    {"ScnRev",      MENU_SC_REV        },
-#ifndef ENABLE_FEAT_F4HWN
-    #ifdef ENABLE_NOAA
-        {"NOAA-S",      MENU_NOAA_S    },
-    #endif
-#endif
-    {"F1Shrt",      MENU_F1SHRT        },
-    {"F1Long",      MENU_F1LONG        },
-    {"F2Shrt",      MENU_F2SHRT        },
-    {"F2Long",      MENU_F2LONG        },
-    {"M Long",      MENU_MLONG         },
-
-    {"KeyLck",      MENU_AUTOLK        }, // was "AUTOLk"
-    {"TxTOut",      MENU_TOT           }, // was "TOT"
-    {"BatSav",      MENU_SAVE          }, // was "SAVE"
-    {"BatTxt",      MENU_BAT_TXT       },
-    {"Mic",         MENU_MIC           },
-    {"MicBar",      MENU_MIC_BAR       },
-    {"ChDisp",      MENU_MDF           }, // was "MDF"
-    {"POnMsg",      MENU_PONMSG        },
-    {"BLTime",      MENU_ABR           }, // was "ABR"
-    {"BLMin",       MENU_ABR_MIN       },
-    {"BLMax",       MENU_ABR_MAX       },
-    {"BLTxRx",      MENU_ABR_ON_TX_RX  },
-    {"Beep",        MENU_BEEP          },
-#ifdef ENABLE_VOICE
-    {"Voice",       MENU_VOICE         },
-#endif
-    {"Roger",       MENU_ROGER         },
-    {"STE",         MENU_STE           },
-    {"RP STE",      MENU_RP_STE        },
-    {"1 Call",      MENU_1_CALL        },
-#ifdef ENABLE_DTMF_CALLING
-    {"ANI ID",      MENU_ANI_ID        },
-#endif
-    {"UPCode",      MENU_UPCODE        },
-    {"DWCode",      MENU_DWCODE        },
-    {"PTT ID",      MENU_PTT_ID        },
-    {"D ST",        MENU_D_ST          },
-#ifdef ENABLE_DTMF_CALLING
-    {"D Resp",      MENU_D_RSP         },
-    {"D Hold",      MENU_D_HOLD        },
-#endif
-    {"D Prel",      MENU_D_PRE         },
-#ifdef ENABLE_DTMF_CALLING
-    {"D Decd",      MENU_D_DCD         },
-    {"D List",      MENU_D_LIST        },
-#endif
-    {"D Live",      MENU_D_LIVE_DEC    }, // live DTMF decoder
-    {"VOX",         MENU_VOX           },
-#ifdef ENABLE_FEAT_F4HWN
-    {"SysInf",      MENU_VOL           }, // was "VOL"
-#else
-    {"BatVol",      MENU_VOL           }, // was "VOL"
-#endif
-    {"RxMode",      MENU_TDR           },
-    {"Sql",         MENU_SQL           },
-#ifdef ENABLE_FEAT_F4HWN
-    {"SetPwr",      MENU_SET_PWR       },
-    {"SetPTT",      MENU_SET_PTT       },
-    {"SetTOT",      MENU_SET_TOT       },
-    {"SetEOT",      MENU_SET_EOT       },
-    {"SetCtr",      MENU_SET_CTR       },
-    {"SetInv",      MENU_SET_INV       },
-    {"SetLck",      MENU_SET_LCK       },
-    {"SetMet",      MENU_SET_MET       },
-    {"SetGUI",      MENU_SET_GUI       },
-#ifdef ENABLE_FEAT_F4HWN_AUDIO    
-    {"SetRxA",      MENU_SET_AUD       },
-#endif
-    {"SetTmr",      MENU_SET_TMR       },
-#ifdef ENABLE_FEAT_F4HWN_SLEEP
-    {"SetOff",       MENU_SET_OFF      },
-#endif
-#ifdef ENABLE_FEAT_F4HWN_NARROWER
-    {"SetNFM",      MENU_SET_NFM       },
-#endif
-#ifdef ENABLE_FEAT_F4HWN_VOL
-    {"SetVol",      MENU_SET_VOL       },
-#endif
-#ifdef ENABLE_FEAT_F4HWN_RESCUE_OPS
-    {"SetKey",      MENU_SET_KEY       },
-#endif
-#ifdef ENABLE_NOAA
-    {"SetNWR",      MENU_NOAA_S    },
-#endif
-#ifdef ENABLE_FEAT_F4HWN_SCAN_FASTER
-    {"SetScn",      MENU_SET_SCN       },
-#endif
-#ifdef ENABLE_FEAT_F4HWN_LOGO_SAV
-    {"SetSav",      MENU_SET_SAV       },
-#endif
-#ifdef ENABLE_FEAT_F4HWN_MULTIBOOT
-    {"SetCfg",      MENU_SET_CFG       }, // load another settings bank
-#endif
-#endif
-    // hidden menu items from here on
-    // enabled if pressing both the PTT and upper side button at power-on
-    {"F Lock",      MENU_F_LOCK        },
-#ifndef ENABLE_FEAT_F4HWN
-    {"Tx 200",      MENU_200TX         }, // was "200TX"
-    {"Tx 350",      MENU_350TX         }, // was "350TX"
-    {"Tx 500",      MENU_500TX         }, // was "500TX"
-#endif
-    {"350 En",      MENU_350EN         }, // was "350EN"
-#ifndef ENABLE_FEAT_F4HWN
-    {"ScraEn",      MENU_SCREN         }, // was "SCREN"
-#endif
-#ifdef ENABLE_F_CAL_MENU
-    {"FrCali",      MENU_F_CALI        }, // reference xtal calibration
-#endif
-    {"BatCal",      MENU_BATCAL        }, // battery voltage calibration
-    {"BatTyp",      MENU_BATTYP        }, // battery type 1600/2200mAh
-    {"SetNav",      MENU_SET_NAV       }, // set navigation (LEFT / RIGHT or UP / DOWN)
-    {"Reset",       MENU_RESET         }, // might be better to move this to the hidden menu items ?
-
-    {"",                              0xff               }  // end of list - DO NOT delete or move this this
+#include "menu_list.def"
 };
+#undef MENU_ITEM
+
+#define MENU_ITEM(name, id) name,
+const char MenuListName[][MENU_NAME_SIZE] FW_ASSET =
+{
+#include "menu_list.def"
+};
+#undef MENU_ITEM
+
+_Static_assert(ARRAY_SIZE(MenuListId) == ARRAY_SIZE(MenuListName), "menu list tables out of sync");
 
 const uint8_t FIRST_HIDDEN_MENU_ITEM = MENU_F_LOCK;
 
-static const char _TXP_USER[] = {CN_C7528, CN_C6237, 0};
-static const char _TXP_LOW1[] = {CN_C4F4E, '1', 0};
-static const char _TXP_LOW2[] = {CN_C4F4E, '2', 0};
-static const char _TXP_LOW3[] = {CN_C4F4E, '3', 0};
-static const char _TXP_LOW4[] = {CN_C4F4E, '4', 0};
-static const char _TXP_LOW5[] = {CN_C4F4E, '5', 0};
-static const char _TXP_MID[]  = {CN_C4E2D, 0};
-static const char _TXP_HIGH[] = {CN_C9AD8, 0};
-
-const char* const gSubMenu_TXP[] =
+#ifdef ENABLE_FEAT_F4HWN_SET_FNT
+static const char gSetFntLabels[][19] FW_ASSET =
 {
-    _TXP_USER,
-    _TXP_LOW1,
-    _TXP_LOW2,
-    _TXP_LOW3,
-    _TXP_LOW4,
-    _TXP_LOW5,
-    _TXP_MID,
-    _TXP_HIGH
+    "NORMAL / TERMINUS",
+    "NORMAL / ALT",
+    "NORMAL / 7 SEGMENT",
+    "NORMAL / ORIGINAL",
+    "CAPS / TERMINUS",
+    "CAPS / ALT",
+    "CAPS / 7 SEGMENT",
+    "CAPS / ORIGINAL",
+    "BLOCK / TERMINUS",
+    "BLOCK / ALT",
+    "BLOCK / 7 SEGMENT",
+    "BLOCK / ORIGINAL"
+};
+_Static_assert(ARRAY_SIZE(gSetFntLabels) == FONT_VARIANT_COUNT,
+               "one SetFnt label per font variant");
+#endif
+
+const char gSubMenu_TXP[][6] FW_ASSET =
+{
+    {CN_C7528, CN_C6237, 0},          // 用户
+    {CN_C4F4E, '1', 0},               // 低1
+    {CN_C4F4E, '2', 0},               // 低2
+    {CN_C4F4E, '3', 0},               // 低3
+    {CN_C4F4E, '4', 0},               // 低4
+    {CN_C4F4E, '5', 0},               // 低5
+    {CN_C4E2D, 0},                    // 中
+    {CN_C9AD8, 0}                     // 高
 };
 
-const char* const gSubMenu_SFT_D[] =
+const char gSubMenu_SFT_D[][4] FW_ASSET =
 {
     "OFF",
     "+",
     "-"
 };
 
-const char* const gSubMenu_W_N[] =
+const char gSubMenu_W_N[][7] FW_ASSET =
 {
     "WIDE",
     "NARROW"
 };
 
-const char* const gSubMenu_OFF_ON[] =
+const char gSubMenu_OFF_ON[][4] FW_ASSET =
 {
     "OFF",
     "ON"
@@ -244,135 +123,94 @@ const char* const gSubMenu_OFF_ON[] =
 
 const char* gSubMenu_NA = "N/A";
 
-static const char _RXMode_0[] = {CN_C4EC5, CN_C4E3B, CN_C9891, 0};
-static const char _RXMode_1[] = {CN_C53CC, CN_C6536, CN_C54CD, CN_C5E94, 0};
-static const char _RXMode_2[] = {CN_C4E3B, CN_C53D1, CN_C526F, CN_C6536, 0};
-static const char _RXMode_3[] = {CN_C53CC, CN_C6536, CN_C4E3B, CN_C53D1, 0};
-#ifdef ENABLE_FEAT_F4HWN_FULL_WATCH
-static const char _RXMode_4[] = {CN_C5168, CN_C6536, CN_C54CD, CN_C5E94, 0};
-static const char _RXMode_5[] = {CN_C5168, CN_C6536, CN_C4E3B, CN_C53D1, 0};
-#endif
-
-const char* const gSubMenu_RXMode[] =
+const char gSubMenu_RXMode[][16] FW_ASSET =
 {
-    _RXMode_0,
-    _RXMode_1,
-    _RXMode_2,
-    _RXMode_3,
+    {CN_C4EC5, CN_C4E3B, CN_C9891, 0},                    // 单主频
+    {CN_C53CC, CN_C6536, CN_C54CD, CN_C5E94, 0},           // 双接收应
+    {CN_C4E3B, CN_C53D1, CN_C526F, CN_C6536, 0},          // 主发射收
+    {CN_C53CC, CN_C6536, CN_C4E3B, CN_C53D1, 0},          // 双收主发
 #ifdef ENABLE_FEAT_F4HWN_FULL_WATCH
-    _RXMode_4,
-    _RXMode_5
+    {CN_C5168, CN_C6536, CN_C54CD, CN_C5E94, 0},          // 全接收应
+    {CN_C5168, CN_C6536, CN_C4E3B, CN_C53D1, 0}           // 全收主发
 #endif
 };
 
 #ifdef ENABLE_VOICE
-    static const char _VOICE_OFF[] = {CN_C5173, 0};
-    static const char _VOICE_CHI[] = {CN_C4E2D, CN_C6587, 0};
-    static const char _VOICE_ENG[] = {CN_C82F1, CN_C6587, 0};
-    const char* const gSubMenu_VOICE[] =
+    const char gSubMenu_VOICE[][4] FW_ASSET =
     {
-        _VOICE_OFF,
-        _VOICE_CHI,
-        _VOICE_ENG
+        {CN_C5173, 0},                  // 关
+        {CN_C4E2D, CN_C6587, 0},        // 中文
+        {CN_C82F1, CN_C6587, 0}         // 英文
     };
 #endif
 
-static const char _MDF_0[] = {CN_C9891, CN_C7387, 0};
-static const char _MDF_1[] = {CN_C4FE1, CN_C9053, CN_C53F7, 0};
-static const char _MDF_2[] = {CN_C540D, CN_C79F0, 0};
-static const char _MDF_3[] = {CN_C540D, '+', CN_C9891, 0};
-
-const char* const gSubMenu_MDF[] =
+const char gSubMenu_MDF[][15] FW_ASSET =
 {
-    _MDF_0,
-    _MDF_1,
-    _MDF_2,
-    _MDF_3
+    {CN_C9891, CN_C7387, 0},                       // 频率
+    {CN_C4FE1, CN_C9053, CN_C53F7, 0},             // 信道号
+    {CN_C540D, CN_C79F0, 0},                       // 名称
+    {CN_C540D, '+', CN_C9891, 0}                   // 名+频
 };
 
 #ifdef ENABLE_DTMF_CALLING
-static const char _D_RSP_0[] = {CN_C65E0, CN_C54CD, CN_C5E94, 0};
-static const char _D_RSP_1[] = {CN_C54CD, CN_C94C3, 0};
-static const char _D_RSP_2[] = {CN_C56DE, CN_C590D, 0};
-static const char _D_RSP_3[] = {CN_C4E24, CN_C8005, 0};
-const char* const gSubMenu_D_RSP[] =
+const char gSubMenu_D_RSP[][11] FW_ASSET =
 {
-    _D_RSP_0,
-    _D_RSP_1,
-    _D_RSP_2,
-    _D_RSP_3
+    {CN_C65E0, CN_C54CD, CN_C5E94, 0},   // 无响应
+    {CN_C54CD, CN_C94C3, 0},             // 响铃
+    {CN_C56DE, CN_C590D, 0},             // 回复
+    {CN_C4E24, CN_C8005, 0}              // 两者
 };
 #endif
 
-static const char _PTT_ID_0[] = {CN_C5173, 0};
-static const char _PTT_ID_1[] = {CN_C4E0A, CN_C884C, CN_C7801, 0};
-static const char _PTT_ID_2[] = {CN_C4E0B, CN_C884C, CN_C7801, 0};
-static const char _PTT_ID_3[] = {CN_C4E0A, CN_C4E0B, CN_C7801, 0};
-static const char _PTT_ID_4[] = {CN_C963F, CN_C6CE2, CN_C7F57, 0};
-
-const char* const gSubMenu_PTT_ID[] =
+const char gSubMenu_PTT_ID[][15] FW_ASSET =
 {
-    _PTT_ID_0,
-    _PTT_ID_1,
-    _PTT_ID_2,
-    _PTT_ID_3,
-    _PTT_ID_4
+    {CN_C5173, 0},                               // 关
+    {CN_C4E0A, CN_C884C, CN_C7801, 0},           // 上行码
+    {CN_C4E0B, CN_C884C, CN_C7801, 0},           // 下行码
+    {CN_C4E0A, CN_C4E0B, CN_C7801, 0},           // 上下码
+    {CN_C963F, CN_C6CE2, CN_C7F57, 0}            // 阿波罗
 };
 
-static const char _PONMSG_ALL[]     = {CN_C5168, CN_C90E8, 0};
-static const char _PONMSG_SOUND[]   = {CN_C58F0, CN_C97F3, 0};
-static const char _PONMSG_MESSAGE[] = {CN_C4FE1, CN_C606F, 0};
-static const char _PONMSG_VOLTAGE[] = {CN_C7535, CN_C538B, 0};
-static const char _PONMSG_LOGO[]    = {CN_C56FE, CN_C6807, 0};
-static const char _PONMSG_NONE[]    = {CN_C65E0, 0};
-
-const char* const gSubMenu_PONMSG[] =
+const char gSubMenu_PONMSG[][8] FW_ASSET =
 {
 #ifdef ENABLE_FEAT_F4HWN
-    _PONMSG_ALL,
-    _PONMSG_SOUND,
+    {CN_C5168, CN_C90E8, 0},          // 全部
+    {CN_C58F0, CN_C97F3, 0},          // 声音
 #else
-    _PONMSG_ALL,
+    {CN_C5168, CN_C90E8, 0},
 #endif
-    _PONMSG_MESSAGE,
-    _PONMSG_VOLTAGE,
+    {CN_C4FE1, CN_C606F, 0},          // 信息
+    {CN_C7535, CN_C538B, 0},          // 电压
 #ifdef ENABLE_FEAT_F4HWN_LOGO
-    _PONMSG_LOGO,
+    {CN_C56FE, CN_C6807, 0},          // 图标
 #endif
-    _PONMSG_NONE
+    {CN_C65E0, 0}                     // 无
 };
 
 #if defined(ENABLE_FEAT_F4HWN) && defined(ENABLE_FEAT_F4HWN_LOGO_SAV)
-static const char _SET_SAV_OFF[]    = {CN_C5173, 0};
-static const char _SET_SAV_MATRIX[] = {CN_C9ED1, CN_C5BA2, CN_C5E1D, CN_C56FD, 0};
-const char* const gSubMenu_SET_SAV[] =
+const char gSubMenu_SET_SAV[][7] FW_ASSET =
 {
-    _SET_SAV_OFF,
+    {CN_C5173, 0},                                    // 关
     "LOGO",
     "LOGO+",
-    _SET_SAV_MATRIX
+    {CN_C9ED1, CN_C5BA2, CN_C5E1D, CN_C56FD, 0}      // 黑客帝国
 };
 #endif
 
-static const char _ROGER_OFF[] = {CN_C5173, 0};
-const char* const gSubMenu_ROGER[] =
+const char gSubMenu_ROGER[][6] FW_ASSET =
 {
-    _ROGER_OFF,
+    {CN_C5173, 0},        // 关
     "ROGER",
     "MDC"
 };
 
-static const char _RESET_ALL[] = {CN_C5168, CN_C90E8, 0};
-const char* const gSubMenu_RESET[] =
+const char gSubMenu_RESET[][4] FW_ASSET =
 {
     "VFO",
-    _RESET_ALL
+    {CN_C5168, CN_C90E8, 0}     // 全部
 };
 
-static const char _FLock_DisableAll[] = {CN_C5168, CN_C90E8, '\n', CN_C7981, CN_C7528, 0};
-static const char _FLock_UnlockAll[]  = {CN_C5168, CN_C90E8, '\n', CN_C89E3, CN_C9501, 0};
-
-const char* const gSubMenu_F_LOCK[] =
+const char gSubMenu_F_LOCK[][25] FW_ASSET =
 {
     "DEFAULT+\n137-174\n400-470",
     "FCC HAM\n144-148\n420-450",
@@ -389,35 +227,26 @@ const char* const gSubMenu_F_LOCK[] =
 #ifdef ENABLE_FEAT_F4HWN_GMRS_FRS_MURS
     "GMRS\nFRS\nMURS",
 #endif
-    _FLock_DisableAll,
-    _FLock_UnlockAll
+    {CN_C5168, CN_C90E8, '\n', CN_C7981, CN_C7528, 0},      // 全部\n禁用
+    {CN_C5168, CN_C90E8, '\n', CN_C89E3, CN_C9501, 0}       // 全部\n解锁
 };
 
-static const char _RX_TX_OFF[] = {CN_C5173, 0};
-static const char _RX_TX_TX[]  = {CN_C53D1, CN_C5C04, 0};
-static const char _RX_TX_RX[]  = {CN_C63A5, CN_C6536, 0};
-static const char _RX_TX_BOTH[] = {CN_C6536, CN_C53D1, 0};
-
-const char* const gSubMenu_RX_TX[] =
+const char gSubMenu_RX_TX[][6] FW_ASSET =
 {
-    _RX_TX_OFF,
-    _RX_TX_TX,
-    _RX_TX_RX,
-    _RX_TX_BOTH
+    {CN_C5173, 0},               // 关
+    {CN_C53D1, CN_C5C04, 0},     // 发射
+    {CN_C63A5, CN_C6536, 0},     // 接收
+    {CN_C6536, CN_C53D1, 0}      // 收发
 };
 
-static const char _BAT_TXT_NONE[]    = {CN_C65E0, 0};
-static const char _BAT_TXT_VOLTAGE[] = {CN_C7535, CN_C538B, 0};
-static const char _BAT_TXT_PERCENT[] = {CN_C767E, CN_C5206, CN_C6BD4, 0};
-
-const char* const gSubMenu_BAT_TXT[] =
+const char gSubMenu_BAT_TXT[][8] FW_ASSET =
 {
-    _BAT_TXT_NONE,
-    _BAT_TXT_VOLTAGE,
-    _BAT_TXT_PERCENT
+    {CN_C65E0, 0},                        // 无
+    {CN_C7535, CN_C538B, 0},              // 电压
+    {CN_C767E, CN_C5206, CN_C6BD4, 0}     // 百分比
 };
 
-const char* const gSubMenu_BATTYP[] =
+const char gSubMenu_BATTYP[][11] FW_ASSET =
 {
     "1600mAh K5",
     "2200mAh K5",
@@ -426,17 +255,14 @@ const char* const gSubMenu_BATTYP[] =
     "2500mAh K1"
 };
 
-static const char _SET_NAV_LR[] = {CN_C5DE6, CN_C53F3, 0};
-static const char _SET_NAV_UD[] = {CN_C4E0A, CN_C4E0B, 0};
-
-const char* const gSubMenu_SET_NAV[] =
+const char gSubMenu_SET_NAV[][17] FW_ASSET =
 {
-    _SET_NAV_LR,
-    _SET_NAV_UD
+    {CN_C5DE6, CN_C53F3, 0},     // 左右
+    {CN_C4E0A, CN_C4E0B, 0}      // 上下
 };
 
 #ifndef ENABLE_FEAT_F4HWN
-const char* const gSubMenu_SCRAMBLER[] =
+const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
 {
     "OFF",
     "2600Hz",
@@ -453,7 +279,7 @@ const char* const gSubMenu_SCRAMBLER[] =
 #endif
 
 #ifdef ENABLE_FEAT_F4HWN
-    const char* const gSubMenu_SET_PWR[] =
+    const char gSubMenu_SET_PWR[][6] FW_ASSET =
     {
         "< 20m",
         "125m",
@@ -464,94 +290,70 @@ const char* const gSubMenu_SCRAMBLER[] =
         "5"
     };
 
-    static const char _SET_PTT_CLASSIC[] = {CN_C7ECF, CN_C5178, 0};
-    static const char _SET_PTT_ONEPUSH[] = {CN_C5355, CN_C6309, 0};
-    const char* const gSubMenu_SET_PTT[] =
+    const char gSubMenu_SET_PTT[][8] FW_ASSET =
     {
-        _SET_PTT_CLASSIC,
-        _SET_PTT_ONEPUSH
+        {CN_C7ECF, CN_C5178, 0},      // 经典
+        {CN_C5355, CN_C6309, 0}       // 单按
     };
 
-    static const char _SET_TOT_OFF[]    = {CN_C5173, 0};
-    static const char _SET_TOT_SOUND[]  = {CN_C58F0, CN_C97F3, 0};
-    static const char _SET_TOT_VISUAL[] = {CN_C89C6, CN_C89C9, 0};
-    static const char _SET_TOT_ALL[]    = {CN_C5168, CN_C90E8, 0};
-    const char* const gSubMenu_SET_TOT[] =
+    const char gSubMenu_SET_TOT[][7] FW_ASSET =
     {
-        _SET_TOT_OFF,
-        _SET_TOT_SOUND,
-        _SET_TOT_VISUAL,
-        _SET_TOT_ALL
+        {CN_C5173, 0},               // 关
+        {CN_C58F0, CN_C97F3, 0},     // 声音
+        {CN_C89C6, CN_C89C9, 0},     // 视觉
+        {CN_C5168, CN_C90E8, 0}      // 全部
     };
 
-    static const char _SET_LCK_KEYS[]        = {CN_C6309, CN_C952E, 0};
-    static const char _SET_LCK_ACTIONS[]     = {CN_C952E, '+', CN_C64CD, CN_C4F5C, 0};
-    static const char _SET_LCK_PTT[]         = {CN_C952E, '+', 'P', 'T', 'T', 0};
-    static const char _SET_LCK_ACTIONS_PTT[] = {CN_C952E, '+', CN_C64CD, CN_C4F5C, '+', 'P', 'T', 'T', 0};
-    const char* const gSubMenu_SET_LCK[] =
+    const char gSubMenu_SET_LCK[][17] FW_ASSET =
     {
-        _SET_LCK_KEYS,
-        _SET_LCK_ACTIONS,
-        _SET_LCK_PTT,
-        _SET_LCK_ACTIONS_PTT
+        {CN_C6309, CN_C952E, 0},                            // 按键
+        {CN_C952E, '+', CN_C64CD, CN_C4F5C, 0},             // 键+操作
+        {CN_C952E, '+', 'P', 'T', 'T', 0},                  // 键+PTT
+        {CN_C952E, '+', CN_C64CD, CN_C4F5C, '+', 'P', 'T', 'T', 0}   // 键+操作+PTT
     };
 
-    static const char _SET_MET_TINY[]    = {CN_C8FF7, CN_C4F60, 0};
-    static const char _SET_MET_CLASSIC[] = {CN_C7ECF, CN_C5178, 0};
-    const char* const gSubMenu_SET_MET[] =
+    const char gSubMenu_SET_MET[][8] FW_ASSET =
     {
-        _SET_MET_TINY,
-        _SET_MET_CLASSIC
+        {CN_C8FF7, CN_C4F60, 0},      // 迷你
+        {CN_C7ECF, CN_C5178, 0}       // 经典
     };
 
     #ifdef ENABLE_FEAT_F4HWN_SCAN_FASTER
-        static const char _SET_SCN_NORMAL[] = {CN_C666E, CN_C901A, 0};
-        static const char _SET_SCN_FAST[]   = {CN_C5FEB, CN_C901F, 0};
-        const char* const gSubMenu_SET_SCN[] =
+        const char gSubMenu_SET_SCN[][7] FW_ASSET =
         {
-            _SET_SCN_NORMAL,
-            _SET_SCN_FAST
+            {CN_C666E, CN_C901A, 0},      // 普通
+            {CN_C5FEB, CN_C901F, 0}       // 快速
         };
     #endif
 
     #ifdef ENABLE_FEAT_F4HWN_AUDIO
-        static const char _SET_AUD_FM_FLAT[]  = {CN_C5E73, CN_C5766, 0};
-        static const char _SET_AUD_FM_CLEAN[] = {CN_C6E05, CN_C6670, 0};
-        static const char _SET_AUD_FM_MID[]   = {CN_C4E2D, 0};
-        static const char _SET_AUD_FM_BOOST[] = {CN_C589E, CN_C5F3A, 0};
-        static const char _SET_AUD_FM_MAX[]   = {CN_C6700, CN_C5927, 0};
-        const char* const gSubMenu_SET_AUD_FM[] =
+        const char gSubMenu_SET_AUD_FM[][6] FW_ASSET =
         {
-            _SET_AUD_FM_FLAT,
-            _SET_AUD_FM_CLEAN,
-            _SET_AUD_FM_MID,
-            _SET_AUD_FM_BOOST,
-            _SET_AUD_FM_MAX
+            {CN_C5E73, CN_C5766, 0},      // 平坦
+            {CN_C6E05, CN_C6670, 0},      // 清晰
+            {CN_C4E2D, 0},                // 中
+            {CN_C589E, CN_C5F3A, 0},      // 增强
+            {CN_C6700, CN_C5927, 0}       // 最大
         };
 
-        static const char _SET_AUD_AM_SHARP[] = {CN_C5C16, CN_C9510, 0};
-        static const char _SET_AUD_AM_STOCK[] = {CN_C539F, CN_C59CB, 0};
-        static const char _SET_AUD_AM_OPEN[]  = {CN_C5F00, CN_C9614, 0};
-        const char* const gSubMenu_SET_AUD_AM[] =
+        const char gSubMenu_SET_AUD_AM[][6] FW_ASSET =
         {
-            _SET_AUD_AM_SHARP,
-            _SET_AUD_AM_STOCK,
-            _SET_AUD_AM_OPEN
+            {CN_C5C16, CN_C9510, 0},      // 尖锐
+            {CN_C539F, CN_C59CB, 0},      // 原厂
+            {CN_C5F00, CN_C9614, 0}       // 开阔
         };
     #endif
 
     #ifdef ENABLE_FEAT_F4HWN_NARROWER
-        static const char _SET_NFM_NARROW[]   = {CN_C7A84, CN_C5E26, 0};
-        static const char _SET_NFM_NARROWER[] = {CN_C8D85, CN_C7A84, 0};
-        const char* const gSubMenu_SET_NFM[] =
+        const char gSubMenu_SET_NFM[][9] FW_ASSET =
         {
-            _SET_NFM_NARROW,
-            _SET_NFM_NARROWER
+            {CN_C7A84, CN_C5E26, 0},      // 窄带
+            {CN_C8D85, CN_C7A84, 0}       // 超窄
         };
     #endif
 
     #ifdef ENABLE_FEAT_F4HWN_RESCUE_OPS
-        const char* const gSubMenu_SET_KEY[] =
+        const char gSubMenu_SET_KEY[][9] FW_ASSET =
         {
             "KEY_MENU",
             "KEY_UP",
@@ -564,58 +366,61 @@ const char* const gSubMenu_SCRAMBLER[] =
 
 // Side-function labels. The macro below also derives the availability mask,
 // so every ACTION_OPT_* entry must appear exactly once.
-static const char _SIDE_NONE[]        = {CN_C65E0, 0};
-static const char _SIDE_FLASHLIGHT[]  = {CN_C624B, CN_C7535, 0};
-static const char _SIDE_POWER[]       = {CN_C7535, CN_C6E90, 0};
-static const char _SIDE_MONITOR[]     = {CN_C76D1, CN_C542C, 0};
-static const char _SIDE_SCAN[]        = {CN_C626B, CN_C63CF, 0};
-static const char _SIDE_VOX[]         = {CN_C58F0, CN_C63A7, 0};
-static const char _SIDE_FM[]          = {CN_C6536, CN_C97F3, CN_C673A, 0};
-static const char _SIDE_KEYLOCK[]     = {CN_C9501, '\n', CN_C952E, CN_C76D8, 0};
-static const char _SIDE_VFOMR[]       = {'V', 'F', 'O', '\n', CN_C4FE1, CN_C9053, 0};
-static const char _SIDE_MODE[]        = {CN_C6A21, CN_C5F0F, 0};
-static const char _SIDE_RXMODE[]      = {CN_C63A5, CN_C6536, 0};
-static const char _SIDE_MAINONLY[]    = {CN_C4EC5, CN_C4E3B, CN_C9891, 0};
-static const char _SIDE_WN[]          = {CN_C5BBD, CN_C5E26, '\n', CN_C7A84, CN_C5E26, 0};
-static const char _SIDE_MUTE[]        = {CN_C9759, CN_C97F3, 0};
-static const char _SIDE_RXA[]         = {CN_C97F3, CN_C9891, 0};
-static const char _SIDE_POWERHIGH[]   = {CN_C9AD8, CN_C529F, CN_C7387, 0};
-static const char _SIDE_REMOFFSET[]   = {CN_C53BB, CN_C9664, '\n', CN_C9891, CN_C5DEE, 0};
-static const char _SIDE_BEAM[]        = {CN_C6CE2, CN_C675F, 0};
-static const char _SIDE_RFLOG[]       = {'R', 'F', ' ', CN_C65E5, CN_C5FD7, 0};
-static const char _SIDE_FOXHUNT[]     = {CN_C730E, CN_C72D0, 0};
-static const char _SIDE_BEACON[]      = {CN_C4FE1, CN_C6807, 0};
-static const char _SIDE_TONECALL[]    = {CN_C97F3, CN_C8C03, CN_C547C, CN_C53EB, 0};
+// Each row must be a single-token macro: a brace initializer used directly in
+// SIDEFUNCTION_NAMES would have its commas split by the preprocessor, and the
+// FW_ASSET table is a fixed-width 2D array, so it cannot hold pointers.
+#define SIDE_NAME_NONE          {CN_C65E0, 0}                                 // 无
+#define SIDE_NAME_FLASHLIGHT    {CN_C624B, CN_C7535, 0}                        // 手电
+#define SIDE_NAME_POWER         {CN_C7535, CN_C6E90, 0}                        // 电源
+#define SIDE_NAME_MONITOR       {CN_C76D1, CN_C542C, 0}                        // 监听
+#define SIDE_NAME_SCAN          {CN_C626B, CN_C63CF, 0}                        // 扫描
+#define SIDE_NAME_VOX           {CN_C58F0, CN_C63A7, 0}                        // 声控
+#define SIDE_NAME_FM            {CN_C6536, CN_C97F3, CN_C673A, 0}              // 收音机
+#define SIDE_NAME_KEYLOCK       {CN_C9501, '\n', CN_C952E, CN_C76D8, 0}        // 锁\n键盘
+#define SIDE_NAME_VFOMR         {'V', 'F', 'O', '\n', CN_C4FE1, CN_C9053, 0}   // VFO\n信道
+#define SIDE_NAME_MODE          {CN_C6A21, CN_C5F0F, 0}                        // 模式
+#define SIDE_NAME_RXMODE        {CN_C63A5, CN_C6536, 0}                        // 接收
+#define SIDE_NAME_MAINONLY      {CN_C4EC5, CN_C4E3B, CN_C9891, 0}              // 单主频
+#define SIDE_NAME_WN            {CN_C5BBD, CN_C5E26, '\n', CN_C7A84, CN_C5E26, 0}  // 宽带\n窄带
+#define SIDE_NAME_MUTE          {CN_C9759, CN_C97F3, 0}                        // 静音
+#define SIDE_NAME_RXA           {CN_C97F3, CN_C9891, 0}                        // 音频
+#define SIDE_NAME_POWERHIGH     {CN_C9AD8, CN_C529F, CN_C7387, 0}              // 高功率
+#define SIDE_NAME_REMOFFSET     {CN_C53BB, CN_C9664, '\n', CN_C9891, CN_C5DEE, 0}  // 去除\n频差
+#define SIDE_NAME_BEAM          {CN_C6CE2, CN_C675F, 0}                        // 波束
+#define SIDE_NAME_RFLOG         {'R', 'F', ' ', CN_C65E5, CN_C5FD7, 0}         // RF 日志
+#define SIDE_NAME_FOXHUNT       {CN_C730E, CN_C72D0, 0}                        // 猎狐
+#define SIDE_NAME_BEACON        {CN_C4FE1, CN_C6807, 0}                        // 信标
+#define SIDE_NAME_TONECALL      {CN_C97F3, CN_C8C03, CN_C547C, CN_C53EB, 0}   // 音调呼叫
 
 #define SIDEFUNCTION_NAMES(X) \
-    X(ACTION_OPT_NONE,           _SIDE_NONE) \
-    X(ACTION_OPT_FLASHLIGHT,     _SIDE_FLASHLIGHT) \
-    X(ACTION_OPT_POWER,          _SIDE_POWER) \
-    X(ACTION_OPT_MONITOR,        _SIDE_MONITOR) \
-    X(ACTION_OPT_SCAN,           _SIDE_SCAN) \
-    X(ACTION_OPT_VOX,            _SIDE_VOX) \
-    X(ACTION_OPT_FM,             _SIDE_FM) \
+    X(ACTION_OPT_NONE,           SIDE_NAME_NONE) \
+    X(ACTION_OPT_FLASHLIGHT,     SIDE_NAME_FLASHLIGHT) \
+    X(ACTION_OPT_POWER,          SIDE_NAME_POWER) \
+    X(ACTION_OPT_MONITOR,        SIDE_NAME_MONITOR) \
+    X(ACTION_OPT_SCAN,           SIDE_NAME_SCAN) \
+    X(ACTION_OPT_VOX,            SIDE_NAME_VOX) \
+    X(ACTION_OPT_FM,             SIDE_NAME_FM) \
     X(ACTION_OPT_1750,           "1750Hz") \
-    X(ACTION_OPT_KEYLOCK,        _SIDE_KEYLOCK) \
+    X(ACTION_OPT_KEYLOCK,        SIDE_NAME_KEYLOCK) \
     X(ACTION_OPT_A_B,            "VFO A\nVFO B") \
-    X(ACTION_OPT_VFO_MR,         _SIDE_VFOMR) \
-    X(ACTION_OPT_SWITCH_DEMODUL, _SIDE_MODE) \
-    X(ACTION_OPT_RXMODE,         _SIDE_RXMODE) \
-    X(ACTION_OPT_MAINONLY,       _SIDE_MAINONLY) \
+    X(ACTION_OPT_VFO_MR,         SIDE_NAME_VFOMR) \
+    X(ACTION_OPT_SWITCH_DEMODUL, SIDE_NAME_MODE) \
+    X(ACTION_OPT_RXMODE,         SIDE_NAME_RXMODE) \
+    X(ACTION_OPT_MAINONLY,       SIDE_NAME_MAINONLY) \
     X(ACTION_OPT_PTT,            "PTT") \
-    X(ACTION_OPT_WN,             _SIDE_WN) \
-    X(ACTION_OPT_MUTE,           _SIDE_MUTE) \
-    X(ACTION_OPT_RXA,            _SIDE_RXA) \
-    X(ACTION_OPT_RXTX_LOG,       _SIDE_RFLOG) \
-    X(ACTION_OPT_BEAM,           _SIDE_BEAM) \
-    X(ACTION_OPT_POWER_HIGH,     _SIDE_POWERHIGH) \
-    X(ACTION_OPT_REMOVE_OFFSET,  _SIDE_REMOFFSET) \
-    X(ACTION_OPT_FOXHUNT,        _SIDE_FOXHUNT) \
-    X(ACTION_OPT_BEACON,         _SIDE_BEACON) \
-    X(ACTION_OPT_TONECALL,       _SIDE_TONECALL)
+    X(ACTION_OPT_WN,            SIDE_NAME_WN) \
+    X(ACTION_OPT_MUTE,          SIDE_NAME_MUTE) \
+    X(ACTION_OPT_RXA,           SIDE_NAME_RXA) \
+    X(ACTION_OPT_RXTX_LOG,      SIDE_NAME_RFLOG) \
+    X(ACTION_OPT_BEAM,          SIDE_NAME_BEAM) \
+    X(ACTION_OPT_POWER_HIGH,    SIDE_NAME_POWERHIGH) \
+    X(ACTION_OPT_REMOVE_OFFSET, SIDE_NAME_REMOFFSET) \
+    X(ACTION_OPT_FOXHUNT,       SIDE_NAME_FOXHUNT) \
+    X(ACTION_OPT_BEACON,        SIDE_NAME_BEACON) \
+    X(ACTION_OPT_TONECALL,      SIDE_NAME_TONECALL)
 
 #define SIDEFUNCTION_NAME_ENTRY(action, name) [action] = name,
-const char *const gSubMenu_SIDEFUNCTIONS[ACTION_OPT_LEN] =
+const char gSubMenu_SIDEFUNCTIONS[ACTION_OPT_LEN][14] FW_ASSET =
 {
     SIDEFUNCTION_NAMES(SIDEFUNCTION_NAME_ENTRY)
 };
@@ -638,7 +443,7 @@ static_assert(SIDEFUNCTION_NAME_MASK == ((1u << ACTION_OPT_LEN) - 1u));
 
 bool    gIsInSubMenu;
 uint8_t gMenuCursor;
-uint8_t gMenuIndices[ARRAY_SIZE(MenuList)]; // Etape 1: table position affichee -> index MenuList (vue courante)
+uint8_t gMenuIndices[ARRAY_SIZE(MenuListId)]; // Etape 1: table position affichee -> index MenuList (vue courante)
 
 int UI_MENU_GetCurrentMenuId() {
 #ifdef ENABLE_FEAT_F4HWN_MENU_CAT
@@ -646,15 +451,15 @@ int UI_MENU_GetCurrentMenuId() {
         return 0xFF;   // pas d'item courant au niveau categories
 #endif
     if(gMenuCursor < gMenuListCount)
-        return MenuList[gMenuIndices[gMenuCursor]].menu_id;
+        return MenuListId[gMenuIndices[gMenuCursor]];
 
-    return MenuList[ARRAY_SIZE(MenuList)-1].menu_id;
+    return MenuListId[ARRAY_SIZE(MenuListId)-1];
 }
 
 uint8_t UI_MENU_GetMenuIdx(uint8_t id)
 {
-    for(uint8_t i = 0; i < ARRAY_SIZE(MenuList); i++)
-        if(MenuList[i].menu_id == id)
+    for(uint8_t i = 0; i < ARRAY_SIZE(MenuListId); i++)
+        if(MenuListId[i] == id)
             return i;
     return 0;
 }
@@ -665,7 +470,7 @@ uint8_t UI_MENU_GetMenuIdx(uint8_t id)
 uint8_t UI_MENU_GetViewPos(uint8_t id)
 {
     for (uint8_t i = 0; i < gMenuListCount; i++)
-        if (MenuList[gMenuIndices[i]].menu_id == id)
+        if (MenuListId[gMenuIndices[i]] == id)
             return i;
     return gMenuCursor;
 }
@@ -675,7 +480,7 @@ uint8_t UI_MENU_GetViewPos(uint8_t id)
 // Chaque liste = les menu_id d'une categorie, DANS l'ordre d'affichage voulu
 // (ex. SetPwr colle a Power). CAT_ALL n'a pas de liste : il reprend MenuList
 // tel quel, donc ordre et numeros d'origine preserves.
-const char *const CategoryNames[CAT_COUNT] = {
+const char CategoryNames[CAT_COUNT][9] FW_ASSET = {
     [CAT_CHANNELS] = "Channels",
     [CAT_SCAN]     = "Scan",
     [CAT_KEYS]     = "Keys",
@@ -727,7 +532,14 @@ static const uint8_t CatPower[]   = {
     MENU_SET_SAV,
 #endif
 };
-static const uint8_t CatDisplay[] = { MENU_MDF, MENU_PONMSG, MENU_ABR, MENU_ABR_MIN, MENU_ABR_MAX, MENU_ABR_ON_TX_RX, MENU_SET_CTR, MENU_SET_INV, MENU_SET_MET, MENU_SET_GUI, MENU_VOL };
+static const uint8_t CatDisplay[] = {
+    MENU_MDF, MENU_PONMSG, MENU_ABR, MENU_ABR_MIN, MENU_ABR_MAX,
+    MENU_ABR_ON_TX_RX, MENU_SET_CTR, MENU_SET_INV, MENU_SET_MET, MENU_SET_GUI,
+    MENU_VOL,
+#ifdef ENABLE_FEAT_F4HWN_SET_FNT
+    MENU_SET_FNT,
+#endif
+};
 static const uint8_t CatTimers[]  = { MENU_TOT, MENU_SET_TOT, MENU_SET_EOT, MENU_SET_TMR };
 static const uint8_t CatAudio[]   = {
     MENU_MIC, MENU_MIC_BAR, MENU_BEEP,
@@ -735,7 +547,7 @@ static const uint8_t CatAudio[]   = {
     MENU_SET_VOL,
 #endif
 #ifdef ENABLE_FEAT_F4HWN_AUDIO
-    MENU_SET_AUD,
+    MENU_SET_AUD, MENU_SET_RXG,
 #endif
 };
 static const uint8_t CatRadio[]   = { MENU_SQL, MENU_STE, MENU_RP_STE, MENU_ROGER, MENU_VOX, MENU_TDR };
@@ -763,8 +575,8 @@ uint8_t gMenuCategory = CAT_ALL;
 // Index de 'id' dans MenuList, ou 0xFF si absent (item non compile).
 static uint8_t menu_find_idx(uint8_t id)
 {
-    for (uint8_t i = 0; MenuList[i].name[0] != '\0'; i++)
-        if (MenuList[i].menu_id == id)
+    for (uint8_t i = 0; MenuListId[i] != 0xFF; i++)
+        if (MenuListId[i] == id)
             return i;
     return 0xFF;
 }
@@ -781,9 +593,9 @@ uint8_t UI_MENU_CategoryItemCount(uint8_t cat)
 
     if (cat == CAT_ALL)
     {
-        for (uint8_t i = 0; MenuList[i].name[0] != '\0'; i++)
+        for (uint8_t i = 0; MenuListId[i] != 0xFF; i++)
         {
-            if (!gF_LOCK && MenuList[i].menu_id == FIRST_HIDDEN_MENU_ITEM)
+            if (!gF_LOCK && MenuListId[i] == FIRST_HIDDEN_MENU_ITEM)
                 break;
             n++;
         }
@@ -831,10 +643,17 @@ static void UI_MENU_DrawCategories(void)
     int next = cur + 1; if (next >= count) next = 0;
 
     if (count > 1)
-        UI_PrintStringSmallNormal(CategoryNames[gCatOrder[prev]], 0, 0, 1);
-    UI_PrintString(CategoryNames[gCatOrder[cur]], 0, 0, 2, 8);
+    {
+        FW_ASSETS_STRCPY(str, CategoryNames, gCatOrder[prev]);
+        UI_PrintStringSmallNormal(str, 0, 0, 1);
+    }
+    FW_ASSETS_STRCPY(str, CategoryNames, gCatOrder[cur]);
+    UI_PrintString(str, 0, 0, 2, 8);
     if (count > 1)
-        UI_PrintStringSmallNormal(CategoryNames[gCatOrder[next]], 0, 0, 4);
+    {
+        FW_ASSETS_STRCPY(str, CategoryNames, gCatOrder[next]);
+        UI_PrintStringSmallNormal(str, 0, 0, 4);
+    }
 
     sprintf(str, "%02u/%02u", 1 + cur, count);
     UI_PrintStringSmallNormal(str, 6, 0, 6);
@@ -868,9 +687,9 @@ void UI_MENU_BuildView(void)
     }
 #endif
 
-    for (uint8_t i = 0; MenuList[i].name[0] != '\0'; i++)
+    for (uint8_t i = 0; MenuListId[i] != 0xFF; i++)
     {
-        if (!gF_LOCK && MenuList[i].menu_id == FIRST_HIDDEN_MENU_ITEM)
+        if (!gF_LOCK && MenuListId[i] == FIRST_HIDDEN_MENU_ITEM)
             break;
 
         gMenuIndices[gMenuListCount++] = i;
@@ -942,24 +761,35 @@ static void UI_MENU_DrawTopRightRoundedBadge(const char *text, const uint8_t lin
     UI_PrintStringSmallNormalInverse(text, text_x, 0, line);
 }
 
-/* Draw `text` (3x5 font) centred inside a fixed-width rounded inverse capsule:
- * left edge `cap_left`, inclusive width `cap_w`, on framebuffer page `line`. Same
- * capsule pattern as GUI_DisplaySmallestInverse (0x3E rounded ends, 0x7F body) but
- * with the width decoupled from the text length, so two labels of different
- * lengths (e.g. "SLOT 2" / "CFG 4") share one width and each stays centred. */
+/* Draw `text` (3x5 font) centred inside a fixed-width rounded inverse capsule.
+ * `y` is the text's pixel position; the capsule extends one pixel above it.
+ * This uses the same shape as GUI_DisplaySmallestInverse, but may cross a
+ * framebuffer page boundary and its width is independent of the text length. */
 static void UI_MENU_DrawFixedCapsule(const char *text, uint8_t cap_left,
-                                     uint8_t cap_w, uint8_t line)
+                                     uint8_t cap_w, uint8_t y)
 {
     const uint8_t cap_right = (uint8_t)(cap_left + cap_w - 1u);
     const uint8_t text_w    = (uint8_t)(strlen(text) * 4u - 1u); /* 3x5 glyphs: 4 px/char, last one 3 px wide */
     const uint8_t tx        = (uint8_t)(cap_left + (cap_w - text_w) / 2u);
+    const uint8_t page      = (uint8_t)((y - 1u) >> 3);
+    const uint8_t shift     = (uint8_t)((y - 1u) & 7u);
+    const uint16_t edge     = (uint16_t)0x3Eu << shift;
+    const uint16_t body     = (uint16_t)0x7Fu << shift;
 
-    GUI_DisplaySmallest(text, tx, (uint8_t)(line * 8u + 1u), false, true);
+    GUI_DisplaySmallest(text, tx, y, false, true);
 
-    gFrameBuffer[line][cap_left] ^= 0x3Eu;
+    gFrameBuffer[page][cap_left] ^= (uint8_t)edge;
     for (uint8_t x = (uint8_t)(cap_left + 1u); x < cap_right; x++)
-        gFrameBuffer[line][x] ^= 0x7Fu;
-    gFrameBuffer[line][cap_right] ^= 0x3Eu;
+        gFrameBuffer[page][x] ^= (uint8_t)body;
+    gFrameBuffer[page][cap_right] ^= (uint8_t)edge;
+
+    if ((body >> 8) != 0u && page + 1u < FRAME_LINES)
+    {
+        gFrameBuffer[page + 1u][cap_left] ^= (uint8_t)(edge >> 8);
+        for (uint8_t x = (uint8_t)(cap_left + 1u); x < cap_right; x++)
+            gFrameBuffer[page + 1u][x] ^= (uint8_t)(body >> 8);
+        gFrameBuffer[page + 1u][cap_right] ^= (uint8_t)(edge >> 8);
+    }
 }
 
 static void UI_MENU_DrawScanMixSummary(const uint8_t area_x1,
@@ -982,9 +812,9 @@ static void UI_MENU_DrawScanMixSummary(const uint8_t area_x1,
 
     sprintf(count, "%02u/%02u", (unsigned)selected,
             (unsigned)MR_CHANNELS_LIST);
-    UI_MENU_DrawFixedCapsule("SELECTED", label_x, label_w, 6);
+    UI_MENU_DrawFixedCapsule("SELECTED", label_x, label_w, 6u * 8u + 1u);
     UI_MENU_DrawFixedCapsule(count, (uint8_t)(label_x + label_w + gap),
-                             count_w, 6);
+                             count_w, 6u * 8u + 1u);
 }
 
 static void UI_MENU_DrawScanMixEditor(void)
@@ -1011,8 +841,15 @@ static void UI_MENU_DrawScanMixEditor(void)
         }
 
         if (gScanMixEditorMask & (1u << index))
-            UI_MENU_DrawFixedCapsule("ON", 115, 11, line);
+            UI_MENU_DrawFixedCapsule("ON", 115, 11, (uint8_t)(line * 8u + 1u));
     }
+}
+
+// Name of MenuList entry `index`, read into `buffer` (MENU_NAME_SIZE bytes).
+static const char *UI_MENU_Name(uint8_t index, char *buffer)
+{
+    FW_ASSETS_STRCPY(buffer, MenuListName, index);
+    return buffer;
 }
 
 void UI_DisplayMenu(void)
@@ -1022,6 +859,7 @@ void UI_DisplayMenu(void)
     const unsigned int menu_item_x2    = LCD_WIDTH - 1;
     unsigned int       i;
     char               String[64];  // bigger cuz we can now do multi-line in one string (use '\n' char)
+    char               menuName[MENU_NAME_SIZE];
     char               top_right_badge[16];
     uint8_t            top_right_badge_line = 1;
 
@@ -1059,7 +897,7 @@ void UI_DisplayMenu(void)
     for (i = 0; i < 3; i++)
         if (gMenuCursor > 0 || i > 0)
             if ((gMenuListCount - 1) != gMenuCursor || i != 2)
-                UI_PrintString(MenuList[gMenuIndices[gMenuCursor + i - 1]].name, 0, 0, i * 2, 8);
+                UI_PrintString(UI_MENU_Name(gMenuIndices[gMenuCursor + i - 1], menuName), 0, 0, i * 2, 8);
 
     // invert the current menu list item pixels
     for (i = 0; i < (8 * menu_list_width); i++)
@@ -1074,7 +912,7 @@ void UI_DisplayMenu(void)
 
     // draw the little sub-menu triangle marker
     if (gIsInSubMenu)
-        memcpy(gFrameBuffer[0] + (8 * menu_list_width) + 1, BITMAP_CurrentIndicator, sizeof(BITMAP_CurrentIndicator));
+        FW_ASSETS_COPY(gFrameBuffer[0] + (8 * menu_list_width) + 1, BITMAP_CurrentIndicator);
 
     // draw the menu index number/count
     sprintf(String, "%2u.%u", 1 + gMenuCursor, gMenuListCount);
@@ -1095,17 +933,17 @@ void UI_DisplayMenu(void)
                 if (prev_index < 0) {
                     prev_index = menu_count - 1;
                 }
-                UI_PrintStringSmallNormal(MenuList[gMenuIndices[prev_index]].name, 0, 0, 1);
+                UI_PrintStringSmallNormal(UI_MENU_Name(gMenuIndices[prev_index], menuName), 0, 0, 1);
 
                 // current menu item - keep big n fat
-                UI_PrintString(MenuList[gMenuIndices[menu_index]].name, 0, 0, 2, 8);
+                UI_PrintString(UI_MENU_Name(gMenuIndices[menu_index], menuName), 0, 0, 2, 8);
 
                 // trailing menu item - small text
                 int next_index = menu_index + 1;
                 if (next_index >= menu_count) {
                     next_index = 0;
                 }
-                UI_PrintStringSmallNormal(MenuList[gMenuIndices[next_index]].name, 0, 0, 4);
+                UI_PrintStringSmallNormal(UI_MENU_Name(gMenuIndices[next_index], menuName), 0, 0, 4);
 
 
                 // draw the menu index number/count
@@ -1118,7 +956,7 @@ void UI_DisplayMenu(void)
             {   
                 // current menu item
 //              strcat(String, ":");
-                UI_PrintString(MenuList[gMenuIndices[menu_index]].name, 0, 0, 0, 8);
+                UI_PrintString(UI_MENU_Name(gMenuIndices[menu_index], menuName), 0, 0, 0, 8);
 //              UI_PrintStringSmallNormal(String, 0, 0, 0);
             }
 
@@ -1136,7 +974,11 @@ void UI_DisplayMenu(void)
     top_right_badge[0] = '\0';
 
     bool already_printed = false;
-    const char *const *choiceTable;
+    // Fixed-width asset table of the choice to show: first entry + entry size.
+    const char *choiceTable;
+    uint8_t     choiceSize;
+#define MENU_SET_CHOICES(table) \
+    do { choiceTable = (table)[0]; choiceSize = sizeof((table)[0]); } while (0)
 
     /* Brightness is set to max in some entries of this menu. Return it to the configured brightness
        level the "next" time we enter here.I.e., when we move from one menu to another.
@@ -1176,7 +1018,7 @@ void UI_DisplayMenu(void)
 
         case MENU_MIC_BAR:
             #ifdef ENABLE_AUDIO_BAR
-                strcpy(String, gSubMenu_OFF_ON[gSubMenuSelection]);
+                FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, gSubMenuSelection);
             #else
                 strcpy(String, gSubMenu_NA);
             #endif
@@ -1200,17 +1042,24 @@ void UI_DisplayMenu(void)
 #endif
             if (power == 0)
             {
-                choiceTable = gSubMenu_TXP;
+                MENU_SET_CHOICES(gSubMenu_TXP);
                 goto copy_menu_choice;
             }
-            sprintf(String, "%s\n%sW", gSubMenu_TXP[power], gSubMenu_SET_PWR[power - 1]);
+            {
+                char level[sizeof(gSubMenu_TXP[0])];
+                char watts[sizeof(gSubMenu_SET_PWR[0])];
+
+                FW_ASSETS_STRCPY(level, gSubMenu_TXP, power);
+                FW_ASSETS_STRCPY(watts, gSubMenu_SET_PWR, power - 1);
+                sprintf(String, "%s\n%sW", level, watts);
+            }
             break;
         }
 
         case MENU_R_DCS:
         case MENU_T_DCS:
             if (gSubMenuSelection == 0)
-                strcpy(String, gSubMenu_OFF_ON[0]);
+                FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, 0);
             else
             {
                 const bool inverted = gSubMenuSelection >= 105;
@@ -1223,14 +1072,14 @@ void UI_DisplayMenu(void)
         case MENU_T_CTCS:
         {
             if (gSubMenuSelection == 0)
-                strcpy(String, gSubMenu_OFF_ON[0]);
+                FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, 0);
             else
                 sprintf(String, "%u.%uHz", CTCSS_Options[gSubMenuSelection - 1] / 10, CTCSS_Options[gSubMenuSelection - 1] % 10);
             break;
         }
 
         case MENU_SFT_D:
-            choiceTable = gSubMenu_SFT_D;
+            MENU_SET_CHOICES(gSubMenu_SFT_D);
             goto copy_menu_choice;
 
         case MENU_OFFSET:
@@ -1251,12 +1100,12 @@ void UI_DisplayMenu(void)
             break;
 
         case MENU_W_N:
-            choiceTable = gSubMenu_W_N;
+            MENU_SET_CHOICES(gSubMenu_W_N);
             goto copy_menu_choice;
 
 #ifndef ENABLE_FEAT_F4HWN
         case MENU_SCR:
-            strcpy(String, gSubMenu_SCRAMBLER[gSubMenuSelection]);
+            FW_ASSETS_STRCPY(String, gSubMenu_SCRAMBLER, gSubMenuSelection);
             #if 1
                 if (gSubMenuSelection > 0 && gSetting_ScrambleEnable)
                     BK4819_EnableScramble(gSubMenuSelection - 1);
@@ -1268,7 +1117,10 @@ void UI_DisplayMenu(void)
 
         case MENU_VOX:
             #ifdef ENABLE_VOX
-                sprintf(String, gSubMenuSelection == 0 ? gSubMenu_OFF_ON[0] : "%u", gSubMenuSelection);
+                if (gSubMenuSelection == 0)
+                    FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, 0);
+                else
+                    sprintf(String, "%u", gSubMenuSelection);
             #else
                 strcpy(String, gSubMenu_NA);
             #endif
@@ -1280,7 +1132,7 @@ void UI_DisplayMenu(void)
         {
             if (m != MENU_TOT && gSubMenuSelection == 0)
             {
-                strcpy(String, gSubMenu_OFF_ON[0]);
+                FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, 0);
                 break;
             }
             if (m == MENU_ABR && gSubMenuSelection >= 61)
@@ -1324,7 +1176,7 @@ void UI_DisplayMenu(void)
 
         case MENU_COMPAND:
         case MENU_ABR_ON_TX_RX:
-            choiceTable = gSubMenu_RX_TX;
+            MENU_SET_CHOICES(gSubMenu_RX_TX);
             goto copy_menu_choice;
 
         case MENU_BCL:
@@ -1351,12 +1203,12 @@ void UI_DisplayMenu(void)
         case MENU_SET_TMR:
         case MENU_S_PRI:
 #endif
-            choiceTable = gSubMenu_OFF_ON;
+            MENU_SET_CHOICES(gSubMenu_OFF_ON);
             goto copy_menu_choice;
 
 #if defined(ENABLE_FEAT_F4HWN) && defined(ENABLE_FEAT_F4HWN_LOGO_SAV)
         case MENU_SET_SAV:
-            choiceTable = gSubMenu_SET_SAV;
+            MENU_SET_CHOICES(gSubMenu_SET_SAV);
             goto copy_menu_choice;
 #endif
 
@@ -1453,16 +1305,19 @@ void UI_DisplayMenu(void)
         }
 
         case MENU_SAVE:
-            sprintf(String, gSubMenuSelection == 0 ? gSubMenu_OFF_ON[0] : "1:%u", gSubMenuSelection);
+            if (gSubMenuSelection == 0)
+                FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, 0);
+            else
+                sprintf(String, "1:%u", gSubMenuSelection);
             break;
 
         case MENU_TDR:
-            choiceTable = gSubMenu_RXMode;
+            MENU_SET_CHOICES(gSubMenu_RXMode);
             goto copy_menu_choice;
 
         #ifdef ENABLE_VOICE
             case MENU_VOICE:
-                strcpy(String, gSubMenu_VOICE[gSubMenuSelection]);
+                FW_ASSETS_STRCPY(String, gSubMenu_VOICE, gSubMenuSelection);
                 break;
         #endif
 
@@ -1494,11 +1349,14 @@ void UI_DisplayMenu(void)
             break;
 
         case MENU_MDF:
-            choiceTable = gSubMenu_MDF;
+            MENU_SET_CHOICES(gSubMenu_MDF);
             goto copy_menu_choice;
 
         case MENU_RP_STE:
-            sprintf(String, gSubMenuSelection == 0 ? gSubMenu_OFF_ON[0] : "%u*100ms", gSubMenuSelection);
+            if (gSubMenuSelection == 0)
+                FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, 0);
+            else
+                sprintf(String, "%u*100ms", gSubMenuSelection);
             break;
 
         case MENU_LIST_CH:
@@ -1539,7 +1397,7 @@ void UI_DisplayMenu(void)
 
 #ifdef ENABLE_DTMF_CALLING
         case MENU_D_RSP:
-            choiceTable = gSubMenu_D_RSP;
+            MENU_SET_CHOICES(gSubMenu_D_RSP);
             goto copy_menu_choice;
 
         case MENU_D_HOLD:
@@ -1551,11 +1409,11 @@ void UI_DisplayMenu(void)
             break;
 
         case MENU_PTT_ID:
-            choiceTable = gSubMenu_PTT_ID;
+            MENU_SET_CHOICES(gSubMenu_PTT_ID);
             goto copy_menu_choice;
 
         case MENU_BAT_TXT:
-            choiceTable = gSubMenu_BAT_TXT;
+            MENU_SET_CHOICES(gSubMenu_BAT_TXT);
             goto copy_menu_choice;
 
 #ifdef ENABLE_DTMF_CALLING
@@ -1569,11 +1427,11 @@ void UI_DisplayMenu(void)
 #endif
 
         case MENU_PONMSG:
-            choiceTable = gSubMenu_PONMSG;
+            MENU_SET_CHOICES(gSubMenu_PONMSG);
             goto copy_menu_choice;
 
         case MENU_ROGER:
-            choiceTable = gSubMenu_ROGER;
+            MENU_SET_CHOICES(gSubMenu_ROGER);
             goto copy_menu_choice;
 
         case MENU_VOL: {
@@ -1625,8 +1483,8 @@ void UI_DisplayMenu(void)
                 const uint8_t slot_left = (uint8_t)((48u + LCD_WIDTH - pair_w) / 2u);  /* 59 */
                 const uint8_t cfg_left  = (uint8_t)(slot_left + cap_w + cap_gap);      /* 90 */
 
-                UI_MENU_DrawFixedCapsule(slot_lbl, slot_left, cap_w, 5);
-                UI_MENU_DrawFixedCapsule(cfg_lbl,  cfg_left,  cap_w, 5);
+                UI_MENU_DrawFixedCapsule(slot_lbl, slot_left, cap_w, 5u * 8u + 1u);
+                UI_MENU_DrawFixedCapsule(cfg_lbl,  cfg_left,  cap_w, 5u * 8u + 1u);
 #endif
 #else
                 sprintf(String, "%u.%02uV\n%u%%",
@@ -1656,7 +1514,8 @@ void UI_DisplayMenu(void)
                     BATTERY_VoltsToPercent(gBatteryVoltageAverage));
                 UI_PrintStringSmallNormal(val, menu_item_x1 - 1, menu_item_x2, 3);
 
-                UI_PrintStringSmallNormal(gSubMenu_BATTYP[gEeprom.BATTERY_TYPE], menu_item_x1 - 1, menu_item_x2, 5);
+                FW_ASSETS_STRCPY(val, gSubMenu_BATTYP, gEeprom.BATTERY_TYPE);
+                UI_PrintStringSmallNormal(val, menu_item_x1 - 1, menu_item_x2, 5);
 
                 already_printed = true;
                 break;
@@ -1705,7 +1564,7 @@ void UI_DisplayMenu(void)
         }
 
         case MENU_RESET:
-            choiceTable = gSubMenu_RESET;
+            MENU_SET_CHOICES(gSubMenu_RESET);
             goto copy_menu_choice;
 
         case MENU_F_LOCK:
@@ -1716,7 +1575,7 @@ void UI_DisplayMenu(void)
 #endif
                 strcpy(String, "READ\nMANUAL");
             else
-                strcpy(String, gSubMenu_F_LOCK[gSubMenuSelection]);
+                FW_ASSETS_STRCPY(String, gSubMenu_F_LOCK, gSubMenuSelection);
             break;
 
         #ifdef ENABLE_F_CAL_MENU
@@ -1742,11 +1601,11 @@ void UI_DisplayMenu(void)
         }
 
         case MENU_BATTYP:
-            choiceTable = gSubMenu_BATTYP;
+            MENU_SET_CHOICES(gSubMenu_BATTYP);
             goto copy_menu_choice;
 
         case MENU_SET_NAV:
-            choiceTable = gSubMenu_SET_NAV;
+            MENU_SET_CHOICES(gSubMenu_SET_NAV);
             goto copy_menu_choice;
 
 #ifdef ENABLE_FEAT_F4HWN_MULTIBOOT
@@ -1764,7 +1623,7 @@ void UI_DisplayMenu(void)
         case MENU_MLONG:
         {
             const uint8_t action = gSubMenuSelection;
-            strcpy(String, gSubMenu_SIDEFUNCTIONS[gSubMenuSelection]);
+            FW_ASSETS_STRCPY(String, gSubMenu_SIDEFUNCTIONS, gSubMenuSelection);
             if (!ACTION_IsAvailable(action)) {
                 strcpy(top_right_badge, "N/A");
                 top_right_badge_line = 5;
@@ -1776,7 +1635,7 @@ void UI_DisplayMenu(void)
         case MENU_SET_OFF:
             if(gSubMenuSelection == 0)
             {
-                strcpy(String, gSubMenu_OFF_ON[0]);
+                FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, 0);
             }
             else if(gSubMenuSelection < 121)
             {
@@ -1793,12 +1652,12 @@ void UI_DisplayMenu(void)
 
 #ifdef ENABLE_FEAT_F4HWN
         case MENU_SET_PTT:
-            choiceTable = gSubMenu_SET_PTT;
+            MENU_SET_CHOICES(gSubMenu_SET_PTT);
             goto copy_menu_choice;
 
         case MENU_SET_TOT:
         case MENU_SET_EOT:
-            choiceTable = gSubMenu_SET_TOT;
+            MENU_SET_CHOICES(gSubMenu_SET_TOT);
             goto copy_menu_choice;
 
         case MENU_SET_CTR:
@@ -1813,7 +1672,7 @@ void UI_DisplayMenu(void)
 
         case MENU_SET_INV:
             #ifdef ENABLE_FEAT_F4HWN_INV
-                strcpy(String, gSubMenu_OFF_ON[gSubMenuSelection]);
+                FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, gSubMenuSelection);
                 ST7565_ContrastAndInv();
             #else
                 strcpy(String, gSubMenu_NA);
@@ -1827,29 +1686,38 @@ void UI_DisplayMenu(void)
             }
             else
             {
-                strcpy(String, gSubMenu_OFF_ON[gSubMenuSelection]);
+                FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, gSubMenuSelection);
             }
             break;
 
         case MENU_SET_LCK:
-            choiceTable = gSubMenu_SET_LCK;
+            MENU_SET_CHOICES(gSubMenu_SET_LCK);
             goto copy_menu_choice;
 
         case MENU_SET_MET:
         case MENU_SET_GUI:
-            choiceTable = gSubMenu_SET_MET;
+            MENU_SET_CHOICES(gSubMenu_SET_MET);
             goto copy_menu_choice;
+
+        #ifdef ENABLE_FEAT_F4HWN_SET_FNT
+            case MENU_SET_FNT:
+                sprintf(String, "Font %u", (unsigned)gSubMenuSelection + 1u);
+                UI_PrintStringWithFont(String, menu_item_x1, menu_item_x2, 0, 8,
+                                       (uint8_t)gSubMenuSelection);
+                already_printed = true;
+                break;
+        #endif
 
         #ifdef ENABLE_FEAT_F4HWN_SCAN_FASTER
             case MENU_SET_SCN:
-                choiceTable = gSubMenu_SET_SCN;
+                MENU_SET_CHOICES(gSubMenu_SET_SCN);
                 goto copy_menu_choice;
         #endif
 
         #ifdef ENABLE_FEAT_F4HWN_AUDIO
             case MENU_SET_AUD:
                 if(gTxVfo->Modulation == MODULATION_AM) {
-                    strcpy(String, gSubMenu_SET_AUD_AM[gSubMenuSelection]);
+                    FW_ASSETS_STRCPY(String, gSubMenu_SET_AUD_AM, gSubMenuSelection);
                     strcpy(top_right_badge, "AM");
                 }
                 else if (gTxVfo->Modulation == MODULATION_USB) {
@@ -1857,15 +1725,23 @@ void UI_DisplayMenu(void)
                     strcpy(top_right_badge, "USB");
                 }
                 else {
-                    strcpy(String, gSubMenu_SET_AUD_FM[gSubMenuSelection]);
+                    FW_ASSETS_STRCPY(String, gSubMenu_SET_AUD_FM, gSubMenuSelection);
                     strcpy(top_right_badge, "FM");
+                }
+                break;
+
+            case MENU_SET_RXG:
+                FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, gSubMenuSelection);
+                if (RADIO_IsRxCompanderOn(gTxVfo)) {   // forced ON by the RX expander
+                    strcpy(top_right_badge, "COMPND");
+                    top_right_badge_line = 5;
                 }
                 break;
         #endif
 
         #ifdef ENABLE_FEAT_F4HWN_NARROWER
             case MENU_SET_NFM:
-                choiceTable = gSubMenu_SET_NFM;
+                MENU_SET_CHOICES(gSubMenu_SET_NFM);
                 goto copy_menu_choice;
         #endif
 
@@ -1873,7 +1749,7 @@ void UI_DisplayMenu(void)
             case MENU_SET_VOL:
                 if(gSubMenuSelection == 0)
                 {
-                    strcpy(String, gSubMenu_OFF_ON[0]);
+                    FW_ASSETS_STRCPY(String, gSubMenu_OFF_ON, 0);
                 }
                 else if(gSubMenuSelection < 64)
                 {
@@ -1892,15 +1768,16 @@ void UI_DisplayMenu(void)
 
         #ifdef ENABLE_FEAT_F4HWN_RESCUE_OPS
             case MENU_SET_KEY:
-                strcpy(String, gSubMenu_SET_KEY[gSubMenuSelection]);
+                FW_ASSETS_STRCPY(String, gSubMenu_SET_KEY, gSubMenuSelection);
                 break;                
         #endif
 #endif
 
         copy_menu_choice:
-            strcpy(String, choiceTable[gSubMenuSelection]);
+            FW_ASSETS_ReadStr(String, choiceTable + gSubMenuSelection * choiceSize, choiceSize);
             break;
     }
+#undef MENU_SET_CHOICES
 
     //#if !defined(ENABLE_SPECTRUM) || !defined(ENABLE_FMRADIO)
     if(gaugeLine != 0)
@@ -2031,6 +1908,23 @@ void UI_DisplayMenu(void)
         char *pPrintStr = (gAskForConfirmation == 1) ? "SURE?" : "WAIT!";
         UI_PrintString(pPrintStr, menu_item_x1, menu_item_x2, 5, 8);
     }
+
+#ifdef ENABLE_FEAT_F4HWN_SET_FNT
+    if (m == MENU_SET_FNT && gIsInSubMenu)
+    {
+        const uint8_t font = (uint8_t)gSubMenuSelection;
+
+        UI_PrintStringSmall("ABCDabcd", menu_item_x1, menu_item_x2, 3,
+                            FONT_GetSmallFont(font, false));
+        UI_DisplayFrequencyWithFont("01234", 55, 4, false, font);
+
+        FW_ASSETS_STRCPY(String, gSetFntLabels, font);
+        const uint8_t badge_w = (uint8_t)(strlen(String) * 4u + 3u);
+        const uint8_t badge_x = (uint8_t)(menu_item_x1 +
+            (menu_item_x2 - menu_item_x1 + 1u - badge_w) / 2u);
+        UI_MENU_DrawFixedCapsule(String, badge_x, badge_w, 15);
+    }
+#endif
 
     ST7565_BlitFullScreen();
 }

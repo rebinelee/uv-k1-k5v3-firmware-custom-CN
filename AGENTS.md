@@ -4,6 +4,10 @@
 - Bare-metal firmware for Quansheng UV-K1 / UV-K5 V3 (PY32F071, Cortex-M0+). This fork is the Chinese-localized F4HWN firmware; UV-K5 V1 (DP32G030) is a different MCU and is not supported.
 - Linker limits: 118 KB internal flash from `0x08002800` (bootloader reserved) and 16 KB RAM (`Core/py32f071xb.ld`); since v7.0.0 read-only UI data (menu names, English small fonts, bitmaps, QR codes) may live in an external-flash asset zone (16 KB per slot) instead. The 4 KB `gFontCN_Big` glyph table stays in internal flash; check the linker report before adding features.
 
+## Documentation
+- User-facing docs (the Chinese README section, release notes, PR descriptions) use plain Markdown: no decorative emoji in headings, bullets or links. The upstream English section of `README.md`, including its donation thanks, is kept as-is.
+- Release notes are written in Chinese and follow the existing structure: summary, change list, verification results (CI build and flash/RAM use), and artifact names.
+
 ## Build and verification
 - Compilation is normally done by the GitHub Actions workflow `Build Firmware` (`.github/workflows/main.yml`), not in the local workspace.
 - The workflow triggers on push/PR to `main`, runs `./compile-firmware.sh Fusion`, and uploads artifact `f4hwn-fusion-cn-firmware` containing `f4hwn.fusion.bin` and `f4hwn.fusion.hex`.

@@ -59,7 +59,10 @@ TABLE_END = "/* END GENERATED CN_EXT GLYPHS */"
 # ---------------------------------------------------------------- BDF input
 
 def wslpath(win_path):
-    out = subprocess.run(["wsl", "wslpath", "-u", str(win_path)],
+    # wslpath mangles backslashes passed through the Windows->WSL argv
+    # boundary, so always hand it a forward-slash path.
+    win_path = str(win_path).replace("\\", "/")
+    out = subprocess.run(["wsl", "wslpath", "-u", win_path],
                          capture_output=True, text=True, check=True)
     return out.stdout.strip()
 
@@ -227,9 +230,17 @@ def replace_region(text, begin, end, content):
 
 
 def main():
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--pcf", default=str(HERE / "wenquanyi_11pt.pcf"))
     ap.add_argument("--bdf", help="use a preconverted BDF instead of the PCF")
+    ap.add_argument("--check", action="store_true",
+                    help="validate the pipeline against 中/号 and exit "
+                         "(the default when no --add is given)")
     ap.add_argument("--add", action="append", default=[],
                     help="assign a codepoint to a slot, e.g. U+4E2D=0 or 中=0")
     ap.add_argument("--write", action="store_true",

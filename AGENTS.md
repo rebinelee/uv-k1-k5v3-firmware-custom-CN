@@ -2,7 +2,7 @@
 
 ## Project
 - Bare-metal firmware for Quansheng UV-K1 / UV-K5 V3 (PY32F071, Cortex-M0+). This fork is the Chinese-localized F4HWN firmware; UV-K5 V1 (DP32G030) is a different MCU and is not supported.
-- Linker limits: 118 KB flash from `0x08002800` (bootloader reserved) and 16 KB RAM (`Core/py32f071xb.ld`). The localized Fusion build uses ~111 KB flash / 12.2 KB RAM; check the linker report before adding features.
+- Linker limits: 118 KB internal flash from `0x08002800` (bootloader reserved) and 16 KB RAM (`Core/py32f071xb.ld`); since v7.0.0 read-only UI data (menu names, English small fonts, bitmaps, QR codes) may live in an external-flash asset zone (16 KB per slot) instead. The 4 KB `gFontCN_Big` glyph table stays in internal flash; check the linker report before adding features.
 
 ## Build and verification
 - Compilation is normally done by the GitHub Actions workflow `Build Firmware` (`.github/workflows/main.yml`), not in the local workspace.
@@ -10,8 +10,8 @@
 - Download a run's artifact from the Actions page or with `gh run download <run-id> -n f4hwn-fusion-cn-firmware`.
 - There are no unit tests or test target; a successful firmware build is the verification.
 - Local reproduction: `./compile-firmware.sh Fusion` (Docker + Bash, ARM GCC 13.3.rel1; first run builds image `uvk1-uvk5v3`). The old `compile-with-docker.sh` only forwards to the new script.
-- Presets: `Custom`, `Fusion`, `Transfer`, `FieldOps`, `Labs`, `Max`, `Fusion_`, `Service_`, `All`. `Fusion` is the default and the release build; `All` builds Fusion, Transfer, FieldOps, Labs and Max.
-- Outputs are `build/<Preset>/<TARGET>.{elf,bin,hex,map}`. Fusion produces `build/Fusion/f4hwn.fusion.bin` and `.hex`.
+- Presets: `Custom`, `Fusion`, `Service`, `All` (upstream v7.0.0 collapsed the old Transfer/FieldOps/Labs/Max presets). `Fusion` is the default and the release build; `All` builds Custom, Fusion and Service.
+- Outputs are `build/<Preset>/<TARGET>.{elf,image.bin,assets.bin,bin,hex,map}`. With assets enabled, the release `.bin` = firmware image + asset pack (`-R .fw_assets` objcopy plus `cmake/pack_fw_assets.py`); `.hex` is the internal image ONLY (no text assets — flashing it alone gives blank menus). Users must flash the `.bin` with UV Studio, which writes the asset zone too.
 - Direct CMake works only with `arm-none-eabi-gcc` on `PATH` (`cmake/gcc-arm-none-eabi.cmake`); GitHub Actions is the authoritative build.
 - `compile-app.sh` builds the overlay apps under `App/apps/` for Labs; it is not needed for the Fusion release.
 
@@ -28,7 +28,9 @@
 - **Hard cap: 128 glyphs.** The single-byte encoding uses the full `0x80..0xFF` range, so `FONT_CN_COUNT` must stay <= 128. The table is currently full; reuse/remove unused legacy glyphs instead of appending a 129th.
 - Treat `App/font_cn.h` / `font_cn.c` as the glyph source of truth. Read the four rules at the top of `font_cn.h` and `tools/font-source/README.md` before adding or changing a glyph: extract from `tools/font-source/wenquanyi_11pt.pcf` via `pcf2bdf`, never render with PIL/another engine, and do not vertically center.
 - Glyph indices are encoded in the `CN_Cxxxx` macros: changing an index requires updating its macro and every user. Never reorder or renumber glyphs casually.
-- Main menu names and category names stay English; submenu values are Chinese. Main menu labels fit 6 characters (`name[7]` in `t_menu_item`); `\n` in submenu strings means a new display line.
+- Main menu names and category names stay English; submenu values are Chinese. Since v7.0.0 menu names come from `App/ui/menu_list.def` (included twice by `ui/menu.c` to build `MenuListId[]` and the asset-backed `MenuListName[][MENU_NAME_SIZE]`, `MENU_NAME_SIZE` 7); `\n` in submenu strings means a new display line.
+- Submenu value tables are fixed-width 2D arrays tagged `FW_ASSET` (read via `FW_ASSETS_STRCPY`, never dereferenced directly). A Chinese entry must be an **inline brace row** of `CN_C` macros (`{CN_C7528, CN_C6237, 0}`) inside the table — separate `_XXX[]` arrays can't be referenced, and any pointer into internal flash would be unreadable once the table lives in external flash.
+- The side-function label table (`gSubMenu_SIDEFUNCTIONS`) is built from the `SIDEFUNCTION_NAMES` macro: each Chinese row must be wrapped in a single-token macro (e.g. `#define SIDE_NAME_FLASHLIGHT {CN_C624B, CN_C7535, 0}`) because commas inside braces would split the macro's arguments.
 - The side-function action picker renders labels with the big font because Chinese glyphs need two framebuffer rows.
 
 ## Persistence

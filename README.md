@@ -6,7 +6,7 @@
 
 基于 [F4HWN Fusion 固件](https://github.com/armel/uv-k1-k5v3-firmware-custom) 的汉化分支，为 UV-K1 和 UV-K5 V3（PY32F071 MCU）定制。
 
-## ✅ 最新正式版 v6.3.0-cn
+## ✅ 最新正式版 v7.0.0-cn（实机验证中）
 
 👉 **[下载 Release](https://github.com/Rebines/uv-k1-k5v3-firmware-custom-CN/releases/latest)**
 
@@ -18,7 +18,14 @@
 - **混合渲染支持** — 中英文可在同一行显示，居中宽度按实际字形计算
 - **常用选项保留英文** — ON/OFF、WIDE/NARROW 等直观选项保持原样
 - **菜单名称保持英文** — 一级菜单和分类名保持原版缩写，方便国际交流
-- **原版功能完全保留** — Full Watch、Multiboot/Multiconfig、RF Log、UV Studio 等 F4HWN v6.3.0 特性全部保留
+- **原版功能完全保留** — Full Watch、Multiboot/Multiconfig、RF Log、UV Studio、SetFnt 字体选择等 F4HWN v7.0.0 特性全部保留
+
+## 📝 v7.0.0-cn 更新内容
+
+- 同步上游 F4HWN v7.0.0（135 个提交）：菜单名称 / 英文小字体 / 位图迁移到外部 flash 资产区（`FW_ASSET`），内部 flash 腾出空间；新增 SetFnt 字体选择、SetRxG 噪声门限等
+- 汉化层适配新资产架构：所有中文子菜单串改为定宽二维表内联字形行（不再是指向内部 flash 的指针），读取统一走 `FW_ASSETS_ReadStr`
+- 侧键动作标签改用单 token 行宏，规避预处理器按逗号切分宏参数的问题
+- 字库维持 128 字上限，未新增汉字；SetFnt 字体名（TERMINUS / ALT / 7 SEGMENT 等）保留英文
 
 ## 📝 v6.3.0-cn 更新内容
 
@@ -30,7 +37,7 @@
 
 ## 💾 资源占用
 
-中文字库数据为 128 × 32 B = 4.0 KB，另有少量渲染代码开销。具体 RAM / FLASH 占用以链接器输出为准。
+中文字库数据为 128 × 32 B = 4.0 KB（仍驻留内部 flash），另有少量渲染代码开销。上游 v7.0.0 已把菜单名称、英文小字体等迁至外部 flash 资产区。具体 RAM / FLASH 占用以链接器输出为准。
 
 ## 🎯 兼容设备
 
@@ -44,11 +51,14 @@
 
 ### 刷机（推荐）
 
-从 [Release](https://github.com/Rebines/uv-k1-k5v3-firmware-custom-CN/releases/latest) 下载 `f4hwn.fusion.bin`，使用 [UV Studio](https://armel.github.io/uvstudio/) 或 [UVTools2](https://armel.github.io/uvtools2/?mode=flash) 刷入：
+从 [Release](https://github.com/Rebines/uv-k1-k5v3-firmware-custom-CN/releases/latest) 下载 `f4hwn.fusion.bin`，使用 [UV Studio](https://armel.github.io/uvstudio/) 刷入：
 
 1. 手台关机 → 按住 PTT → 开机（进入 DFU 模式）
-2. 浏览器打开 UV Studio / UVTools2
+2. 浏览器打开 UV Studio
 3. 选择 .bin 文件 → 刷入
+
+> [!IMPORTANT]
+> v7.0.0 起菜单名称等文字资产放在**外部 flash**，`.bin` 是「固件镜像 + 资产包」的完整发布包，务必用 UV Studio 刷入（它会同时写入资产区）。**不要单独刷 `.hex`**——它只含内部 flash 镜像、不含文字资产，单独刷入会出现空白菜单。新刷的固件第一次开机会停留在主界面（等待 UV Studio 写入资产），属正常现象。
 
 ### 自行编译
 

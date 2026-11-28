@@ -2,7 +2,7 @@
 
 ## Project
 - Bare-metal firmware for Quansheng UV-K1 / UV-K5 V3 (PY32F071, Cortex-M0+). This fork is the Chinese-localized F4HWN firmware; UV-K5 V1 (DP32G030) is a different MCU and is not supported.
-- Linker limits: 118 KB internal flash from `0x08002800` (bootloader reserved) and 16 KB RAM (`Core/py32f071xb.ld`); since v7.0.0 read-only UI data (menu names, English small fonts, bitmaps, QR codes) may live in an external-flash asset zone (16 KB per slot) instead. The 4 KB `gFontCN_Big` glyph table stays in internal flash; check the linker report before adding features.
+- Linker limits: 118 KB internal flash from `0x08002800` (bootloader reserved) and 16 KB RAM (`Core/py32f071xb.ld`); since v7.0.0 read-only UI data (menu names, English small fonts, bitmaps, QR codes) may live in an external-flash asset zone (16 KB per slot) instead. The 4 KB `gFontCN_Big` glyph table stays in internal flash; the 96-glyph `gFontCN_Ext` extension table lives in the asset zone (`App/font_cn_ext.c`, compiled only with `ENABLE_FEAT_F4HWN_FW_ASSETS`). Check the linker report before adding features.
 
 ## Documentation
 - User-facing docs (the Chinese README section, release notes, PR descriptions) use plain Markdown: no decorative emoji in headings, bullets or links. The upstream English section of `README.md`, including its donation thanks, is kept as-is.
@@ -29,9 +29,10 @@
 - `App/apps/` contains overlay applications used by Labs; do not wire them into the Fusion build by accident.
 
 ## Chinese UI / font
-- The LCD renderer maps single bytes `0x80..0xFF` to Chinese glyphs; it does not decode UTF-8. UI strings must use `CN_C<codepoint>` macros (e.g. `CN_C4E2D` = 中). Raw Chinese in a string literal renders as garbage.
-- **Hard cap: 128 glyphs.** The single-byte encoding uses the full `0x80..0xFF` range, so `FONT_CN_COUNT` must stay <= 128. The table is currently full; reuse/remove unused legacy glyphs instead of appending a 129th.
-- Treat `App/font_cn.h` / `font_cn.c` as the glyph source of truth. Read the four rules at the top of `font_cn.h` and `tools/font-source/README.md` before adding or changing a glyph: extract from `tools/font-source/wenquanyi_11pt.pcf` via `pcf2bdf`, never render with PIL/another engine, and do not vertically center.
+- The LCD renderer maps single bytes `0x80..0xFF` to base Chinese glyphs (indices 0..127, `gFontCN_Big`, internal flash); it does not decode UTF-8. UI strings must use `CN_C<codepoint>` macros (e.g. `CN_C4E2D` = 中). Raw Chinese in a string literal renders as garbage.
+- **Extension glyphs**: the two-byte escape `0x7F` + `0x20+n` addresses slots 0..95 (glyph index 128+n, total capacity 224). `gFontCN_Ext` lives in the asset zone; without assets (Custom preset) ext glyphs render as blank 17 px cells. Use the generated `CN_E<slot>` macros (`CN_EXT(slot)` expands to TWO char initializer elements — initializer rows only, never as a standalone expression). Each ext glyph occupies 2 bytes per row: grow the fixed table width accordingly.
+- Never hand-type `0x7F`/trail byte pairs in source. Never put ext glyphs in channel names or other byte-scanned fields (`rxtx_log.c`, `app_overlay.c` truncate on bytes < 127); menu tables only.
+- Treat `App/font_cn.h` / `font_cn.c` as the base glyph source of truth, and `tools/font-source/gen_cn_ext.py` as the generator for extension glyphs. Read the four rules at the top of `font_cn.h` and `tools/font-source/README.md` before adding or changing a glyph: extract from `tools/font-source/wenquanyi_11pt.pcf` via `pcf2bdf`, never render with PIL/another engine, and do not vertically center. The generator refuses to write anything unless its 中/号 byte-for-byte self-check passes.
 - Glyph indices are encoded in the `CN_Cxxxx` macros: changing an index requires updating its macro and every user. Never reorder or renumber glyphs casually.
 - Main menu names and category names stay English; submenu values are Chinese. Since v7.0.0 menu names come from `App/ui/menu_list.def` (included twice by `ui/menu.c` to build `MenuListId[]` and the asset-backed `MenuListName[][MENU_NAME_SIZE]`, `MENU_NAME_SIZE` 7); `\n` in submenu strings means a new display line.
 - Submenu value tables are fixed-width 2D arrays tagged `FW_ASSET` (read via `FW_ASSETS_STRCPY`, never dereferenced directly). A Chinese entry must be an **inline brace row** of `CN_C` macros (`{CN_C7528, CN_C6237, 0}`) inside the table — separate `_XXX[]` arrays can't be referenced, and any pointer into internal flash would be unreadable once the table lives in external flash.

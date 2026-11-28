@@ -28,8 +28,12 @@
  * 上述四条任意一条没做到 → 编出来字形不对 → 白等 3 轮 CI。
  * 不想再栽第五回的话，老老实实按步骤来。
  *
- * ⚠️ 单字节编码上限：0x80..0xFF 最多 128 字（FONT_CN_COUNT <= 128）。
- *    字库已满时，先复用/删除未使用的旧字，禁止把索引加到 128 以上！
+ * 编码方案（两层）：
+ *   base    0x80..0xFF  单字节，索引 0..127（gFontCN_Big，内部 flash）
+ *   ext     0x7F + 0x20+n 两字节，索引 128+n，n = 0..95（gFontCN_Ext，
+ *           ENABLE_FEAT_F4HWN_FW_ASSETS 时位于外部 flash 资产区）
+ *   总容量 FONT_CN_TOTAL_COUNT = 224 字。新增汉字优先用 CN_E* 扩展槽位，
+ *   由 tools/font-source/gen_cn_ext.py 生成字形与宏，不要手写 0x7F 裸字节。
  * ═══════════════════════════════════════════════════════════════
  */
 
@@ -37,15 +41,34 @@
 #define FONT_CN_H
 #include <stdint.h>
 
-#define FONT_CN_WIDTH  16
-#define FONT_CN_COUNT 128
-#define FONT_CN_BASE 0x80
+#define FONT_CN_WIDTH       16
+#define FONT_CN_COUNT       128u
+#define FONT_CN_BASE        0x80u
+#define FONT_CN_GLYPH_BYTES 32u
+#define FONT_CN_HALF_BYTES  16u
 
-#if (FONT_CN_BASE + FONT_CN_COUNT) > 256
+/* Extension slots: <0x7F><0x20 + slot>, slot 0..95 -> glyph 128 + slot.
+ * Both bytes are >= 0x20, so strlen and the menu line scanners that stop
+ * on bytes < 32 do not stop inside a pair. 0x7F (DEL) is unused by ASCII
+ * strings and ignored by the renderers. */
+#define FONT_CN_EXT_COUNT      96u
+#define FONT_CN_TOTAL_COUNT    (FONT_CN_COUNT + FONT_CN_EXT_COUNT)
+#define FONT_CN_ESCAPE         0x7Fu
+#define FONT_CN_EXT_TRAIL_BASE 0x20u
+#define FONT_CN_EXT_TRAIL_END  (FONT_CN_EXT_TRAIL_BASE + FONT_CN_EXT_COUNT)
+
+#if (FONT_CN_BASE + FONT_CN_COUNT) > 0x100
 #error "FONT_CN_COUNT exceeds the single-byte 0x80..0xFF encoding range"
 #endif
 
-extern const uint8_t gFontCN_Big[128][32];
+_Static_assert(FONT_CN_EXT_TRAIL_END <= FONT_CN_BASE,
+               "extension trail bytes must stay below FONT_CN_BASE");
+
+extern const uint8_t gFontCN_Big[FONT_CN_COUNT][FONT_CN_GLYPH_BYTES];
+
+#ifdef ENABLE_FEAT_F4HWN_FW_ASSETS
+extern const uint8_t gFontCN_Ext[FONT_CN_EXT_COUNT][FONT_CN_GLYPH_BYTES];
+#endif
 
 #define CN_C4E0A  ((char)(0x80 + 0))
 #define CN_C4E0B  ((char)(0x80 + 1))
@@ -176,5 +199,14 @@ extern const uint8_t gFontCN_Big[128][32];
 #define CN_C5C16  ((char)(0x80 + 125))
 #define CN_C59CB  ((char)(0x80 + 126))
 #define CN_C9614  ((char)(0x80 + 127))
+
+/* 扩展槽位宏。展开为【两个】char 初始化元素，只能放在花括号行内：
+ *   {CN_E0, CN_C6237, 0}  ->  {0x7F, 0x20, 0x80+38, 0}
+ * 不要当普通表达式/数组下标/函数参数使用，也不要给整体加括号。 */
+#define CN_EXT(slot) ((char)FONT_CN_ESCAPE), \
+                     ((char)(FONT_CN_EXT_TRAIL_BASE + (slot)))
+
+/* BEGIN GENERATED CN_E MACROS (tools/font-source/gen_cn_ext.py) */
+/* END GENERATED CN_E MACROS */
 
 #endif

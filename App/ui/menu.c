@@ -125,12 +125,12 @@ const char* gSubMenu_NA = "N/A";
 
 const char gSubMenu_RXMode[][16] FW_ASSET =
 {
-    {CN_C4EC5, CN_C4E3B, CN_C9891, 0},                    // 单主频
-    {CN_C53CC, CN_C6536, CN_C54CD, CN_C5E94, 0},           // 双接收应
-    {CN_C4E3B, CN_C53D1, CN_C526F, CN_C6536, 0},          // 主发射收
+    {CN_C4EC5, CN_C4E3B, CN_C9891, 0},                    // 仅主频
+    {CN_C53CC, CN_C6536, CN_C54CD, CN_C5E94, 0},           // 双收响应
+    {CN_C4E3B, CN_C53D1, CN_C526F, CN_C6536, 0},          // 主发副收
     {CN_C53CC, CN_C6536, CN_C4E3B, CN_C53D1, 0},          // 双收主发
 #ifdef ENABLE_FEAT_F4HWN_FULL_WATCH
-    {CN_C5168, CN_C6536, CN_C54CD, CN_C5E94, 0},          // 全接收应
+    {CN_C5168, CN_C6536, CN_C54CD, CN_C5E94, 0},          // 全收响应
     {CN_C5168, CN_C6536, CN_C4E3B, CN_C53D1, 0}           // 全收主发
 #endif
 };
@@ -212,7 +212,9 @@ const char gSubMenu_RESET[][5] FW_ASSET =
 
 const char gSubMenu_F_LOCK[][25] FW_ASSET =
 {
-    "DEFAULT+\n137-174\n400-470",
+    {CN_C9ED8, CN_C8BA4, '+', '\n',
+     '1', '3', '7', '-', '1', '7', '4', '\n',
+     '4', '0', '0', '-', '4', '7', '0', 0},
     "FCC HAM\n144-148\n420-450",
 #ifdef ENABLE_FEAT_F4HWN_CA
     "CA HAM\n144-148\n430-450",
@@ -380,7 +382,7 @@ const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
 #define SIDE_NAME_VFOMR         {'V', 'F', 'O', '\n', CN_C4FE1, CN_C9053, 0}   // VFO\n信道
 #define SIDE_NAME_MODE          {CN_C6A21, CN_C5F0F, 0}                        // 模式
 #define SIDE_NAME_RXMODE        {CN_C63A5, CN_C6536, 0}                        // 接收
-#define SIDE_NAME_MAINONLY      {CN_C4EC5, CN_C4E3B, CN_C9891, 0}              // 单主频
+#define SIDE_NAME_MAINONLY      {CN_C4EC5, CN_C4E3B, CN_C9891, 0}              // 仅主频
 #define SIDE_NAME_WN            {CN_C5BBD, CN_C5E26, '\n', CN_C7A84, CN_C5E26, 0}  // 宽带\n窄带
 #define SIDE_NAME_MUTE          {CN_C9759, CN_C97F3, 0}                        // 静音
 #define SIDE_NAME_RXA           {CN_C97F3, CN_C9891, 0}                        // 音频

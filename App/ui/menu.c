@@ -204,10 +204,10 @@ const char gSubMenu_ROGER[][6] FW_ASSET =
     "MDC"
 };
 
-const char gSubMenu_RESET[][5] FW_ASSET =
+const char gSubMenu_RESET[][4] FW_ASSET =
 {
     "VFO",
-    {CN_C5168, CN_C90E8, 0}     // 全部
+    "ALL"
 };
 
 const char gSubMenu_F_LOCK[][25] FW_ASSET =
@@ -257,8 +257,8 @@ const char gSubMenu_BATTYP[][11] FW_ASSET =
 
 const char gSubMenu_SET_NAV[][17] FW_ASSET =
 {
-    {CN_C5DE6, CN_C53F3, 0},     // 左右
-    {CN_C4E0A, CN_C4E0B, 0}      // 上下
+    "LEFT\nRIGHT\nUV-K1",
+    "UP\nDOWN\nUV-K5(8)",
 };
 
 #ifndef ENABLE_FEAT_F4HWN

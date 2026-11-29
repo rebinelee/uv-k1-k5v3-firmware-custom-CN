@@ -348,6 +348,10 @@ static void GUI_DisplaySmallest(const char *pString, uint8_t x, uint8_t y,
     {
         uint8_t glyph[3];
 
+        /* 3x5 table is ASCII 0x20..0x7F only. */
+        if (c < 0x20u || c > 0x7Fu)
+            continue;
+
         c -= 0x20;
         FW_ASSETS_Read(gFont3x5[c], glyph, sizeof(glyph));
         for (int i = 0; i < 3; ++i)

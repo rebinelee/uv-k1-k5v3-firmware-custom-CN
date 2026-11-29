@@ -1,9 +1,9 @@
 /*
- * ═══════════════════════════════════════════════════════════════
- *  中文字库 — 数据格式说明 & 添加新字必读警告
- * ═══════════════════════════════════════════════════════════════
+ * ═════════════════════════════════════════════════════════════
+ *  中文字库 — 统一两字节编码 & 添加新字必读警告
+ * ═════════════════════════════════════════════════════════════
  *
- * 数据结构: gFontCN_Big[n][32]  每字 32 字节
+ * 数据结构: gFontCN[n][32]  每字 32 字节
  *   前 16 bytes = 上半段 16 列（rows 0-7）
  *   后 16 bytes = 下半段 16 列（rows 8-15）
  *   每个 byte  = 一列 8 行, bit0=第1行(顶), bit7=第8行(底)
@@ -17,7 +17,7 @@
  *
  * 2. 格式验证：加新字前必须先用已知字符（「号」index 20
  *    或「中」index 3）验证 bit 顺序和 column 排布，
- *    确认 gFontCN_Big[n][32] 的格式正确再继续。
+ *    确认 gFontCN[n][32] 的格式正确再继续。
  *
  * 3. 纵向偏移：PCF 位图放入 16×16 格子时不许做居中处理。
  *    要用 row_off=0 (BDF 第1行 → 格子 row 0) 匹配现有字库。
@@ -28,13 +28,13 @@
  * 上述四条任意一条没做到 → 编出来字形不对 → 白等 3 轮 CI。
  * 不想再栽第五回的话，老老实实按步骤来。
  *
- * 编码方案（两层）：
- *   base    0x80..0xFF  单字节，索引 0..127（gFontCN_Big，内部 flash）
- *   ext     0x7F + 0x20+n 两字节，索引 128+n，n = 0..95（gFontCN_Ext，
- *           ENABLE_FEAT_F4HWN_FW_ASSETS 时位于外部 flash 资产区）
- *   总容量 FONT_CN_TOTAL_COUNT = 224 字。新增汉字优先用 CN_E* 扩展槽位，
- *   由 tools/font-source/gen_cn_ext.py 生成字形与宏，不要手写 0x7F 裸字节。
- * ═══════════════════════════════════════════════════════════════
+ * 编码：所有汉字统一两字节 <0x7F><0x20+index>，index = 0..191。
+ *   索引字节始终 >= 0x20，不会出现 NUL 或 '\n'，strlen / 换行扫描安全；
+ *   0x80..0xFF 不再单独表示字形。字模表 gFontCN 与英文字体一致：
+ *   资产构建进外部 flash 资产区（FW_ASSETS_Read 读取），Custom 无资产时
+ *   编入内部 flash。新增汉字用 tools/font-source/gen_cn_ext.py 生成，
+ *   不要手写裸字节。
+ * ═════════════════════════════════════════════════════════════
  */
 
 #ifndef FONT_CN_H
@@ -42,171 +42,160 @@
 #include <stdint.h>
 
 #define FONT_CN_WIDTH       16
-#define FONT_CN_COUNT       128u
-#define FONT_CN_BASE        0x80u
 #define FONT_CN_GLYPH_BYTES 32u
 #define FONT_CN_HALF_BYTES  16u
+#define FONT_CN_COUNT       192u
 
-/* Extension slots: <0x7F><0x20 + slot>, slot 0..95 -> glyph 128 + slot.
- * Both bytes are >= 0x20, so strlen and the menu line scanners that stop
- * on bytes < 32 do not stop inside a pair. 0x7F (DEL) is unused by ASCII
- * strings and ignored by the renderers. */
-#define FONT_CN_EXT_COUNT      96u
-#define FONT_CN_TOTAL_COUNT    (FONT_CN_COUNT + FONT_CN_EXT_COUNT)
-#define FONT_CN_ESCAPE         0x7Fu
-#define FONT_CN_EXT_TRAIL_BASE 0x20u
-#define FONT_CN_EXT_TRAIL_END  (FONT_CN_EXT_TRAIL_BASE + FONT_CN_EXT_COUNT)
+#define FONT_CN_LEAD        0x7Fu
+#define FONT_CN_INDEX_BASE  0x20u
+#define FONT_CN_INDEX_END   (FONT_CN_INDEX_BASE + FONT_CN_COUNT)
 
-#if (FONT_CN_BASE + FONT_CN_COUNT) > 0x100
-#error "FONT_CN_COUNT exceeds the single-byte 0x80..0xFF encoding range"
+#if FONT_CN_INDEX_END > 0x100
+#error "FONT_CN_COUNT does not fit the single-byte index range"
 #endif
 
-_Static_assert(FONT_CN_EXT_TRAIL_END <= FONT_CN_BASE,
-               "extension trail bytes must stay below FONT_CN_BASE");
+extern const uint8_t gFontCN[FONT_CN_COUNT][FONT_CN_GLYPH_BYTES];
 
-extern const uint8_t gFontCN_Big[FONT_CN_COUNT][FONT_CN_GLYPH_BYTES];
+/* 每个汉字 = 前导字节 + 索引字节，展开为两个 char 初始化元素。
+ * 只能放在花括号初始化行里，不能当表达式/数组下标/函数参数使用，
+ * 也不要给整体加括号（会变成逗号表达式）。
+ *   {CN_C7528, CN_C6237, 0}
+ *   -> {0x7F, 0x20+54, 0x7F, 0x20+38, 0}
+ */
+#define FONT_CN_CHAR(index) ((char)FONT_CN_LEAD), \
+                            ((char)(FONT_CN_INDEX_BASE + (index)))
 
-#ifdef ENABLE_FEAT_F4HWN_FW_ASSETS
-extern const uint8_t gFontCN_Ext[FONT_CN_EXT_COUNT][FONT_CN_GLYPH_BYTES];
-#endif
-
-#define CN_C4E0A  ((char)(0x80 + 0))
-#define CN_C4E0B  ((char)(0x80 + 1))
-#define CN_C4E24  ((char)(0x80 + 2))
-#define CN_C4E2D  ((char)(0x80 + 3))
-#define CN_C4E3B  ((char)(0x80 + 4))
-#define CN_C4F4E  ((char)(0x80 + 5))
-#define CN_C4F60  ((char)(0x80 + 6))
-#define CN_C4FE1  ((char)(0x80 + 7))
-#define CN_C5168  ((char)(0x80 + 8))
-#define CN_C5173  ((char)(0x80 + 9))
-#define CN_C5178  ((char)(0x80 + 10))
-#define CN_C5206  ((char)(0x80 + 11))
-#define CN_C5E94  ((char)(0x80 + 12))
-#define CN_C5355  ((char)(0x80 + 13))
-#define CN_C82F1  ((char)(0x80 + 14))
-#define CN_C538B  ((char)(0x80 + 15))
-#define CN_C539F  ((char)(0x80 + 16))
-#define CN_C53CC  ((char)(0x80 + 17))
-#define CN_C53D1  ((char)(0x80 + 18))
-#define CN_C53F3  ((char)(0x80 + 19))
-#define CN_C53F7  ((char)(0x80 + 20))
-#define CN_C540D  ((char)(0x80 + 21))
-#define CN_C54CD  ((char)(0x80 + 22))
-#define CN_C56DE  ((char)(0x80 + 23))
-#define CN_C5766  ((char)(0x80 + 24))
-#define CN_C589E  ((char)(0x80 + 25))
-#define CN_C58F0  ((char)(0x80 + 26))
-#define CN_C590D  ((char)(0x80 + 27))
-#define CN_C5927  ((char)(0x80 + 28))
-#define CN_C5B57  ((char)(0x80 + 29))
-#define CN_C5BBD  ((char)(0x80 + 30))
-#define CN_C5C04  ((char)(0x80 + 31))
-#define CN_C5DE6  ((char)(0x80 + 32))
-#define CN_C5E26  ((char)(0x80 + 33))
-#define CN_C5E73  ((char)(0x80 + 34))
-#define CN_C5F00  ((char)(0x80 + 35))
-#define CN_C5F3A  ((char)(0x80 + 36))
-#define CN_C606F  ((char)(0x80 + 37))
-#define CN_C6237  ((char)(0x80 + 38))
-#define CN_C6309  ((char)(0x80 + 39))
-#define CN_C63A5  ((char)(0x80 + 40))
-#define CN_C6536  ((char)(0x80 + 41))
-#define CN_C653E  ((char)(0x80 + 42))
-#define CN_C6587  ((char)(0x80 + 43))
-#define CN_C65E0  ((char)(0x80 + 44))
-#define CN_C6670  ((char)(0x80 + 45))
-#define CN_C6700  ((char)(0x80 + 46))
-#define CN_C6BB5  ((char)(0x80 + 47))
-#define CN_C6BD4  ((char)(0x80 + 48))
-#define CN_C6BD5  ((char)(0x80 + 49))
-#define CN_C6CE2  ((char)(0x80 + 50))
-#define CN_C6E05  ((char)(0x80 + 51))
-#define CN_C70B9  ((char)(0x80 + 52))
-#define CN_C7387  ((char)(0x80 + 53))
-#define CN_C7528  ((char)(0x80 + 54))
-#define CN_C7535  ((char)(0x80 + 55))
-#define CN_C767E  ((char)(0x80 + 56))
-#define CN_C7801  ((char)(0x80 + 57))
-#define CN_C7981  ((char)(0x80 + 58))
-#define CN_C79F0  ((char)(0x80 + 59))
-#define CN_C7A84  ((char)(0x80 + 60))
-#define CN_C7AD9  ((char)(0x80 + 61))
-#define CN_C7ECF  ((char)(0x80 + 62))
-#define CN_C7F57  ((char)(0x80 + 63))
-#define CN_C8005  ((char)(0x80 + 64))
-#define CN_C884C  ((char)(0x80 + 65))
-#define CN_C89C6  ((char)(0x80 + 66))
-#define CN_C89C9  ((char)(0x80 + 67))
-#define CN_C89E3  ((char)(0x80 + 68))
-#define CN_C8BA4  ((char)(0x80 + 69))
-#define CN_C8D85  ((char)(0x80 + 70))
-#define CN_C8DE8  ((char)(0x80 + 71))
-#define CN_C8F93  ((char)(0x80 + 72))
-#define CN_C8FF7  ((char)(0x80 + 73))
-#define CN_C901A  ((char)(0x80 + 74))
-#define CN_C9053  ((char)(0x80 + 75))
-#define CN_C90E8  ((char)(0x80 + 76))
-#define CN_C94C3  ((char)(0x80 + 77))
-#define CN_C9501  ((char)(0x80 + 78))
-#define CN_C9510  ((char)(0x80 + 79))
-#define CN_C952E  ((char)(0x80 + 80))
-#define CN_C963F  ((char)(0x80 + 81))
-#define CN_C97F3  ((char)(0x80 + 82))
-#define CN_C9891  ((char)(0x80 + 83))
-#define CN_C9AD8  ((char)(0x80 + 84))
-#define CN_C9ED8  ((char)(0x80 + 85))
-#define CN_C56FE  ((char)(0x80 + 86))
-#define CN_C6807  ((char)(0x80 + 87))
-#define CN_C666E  ((char)(0x80 + 88))
-#define CN_C5FEB  ((char)(0x80 + 89))
-#define CN_C901F  ((char)(0x80 + 90))
-#define CN_C675F  ((char)(0x80 + 91))
-#define CN_C4EC5  ((char)(0x80 + 92))
-#define CN_C529F  ((char)(0x80 + 93))
-#define CN_C53BB  ((char)(0x80 + 94))
-#define CN_C542C  ((char)(0x80 + 95))
-#define CN_C5DEE  ((char)(0x80 + 96))
-#define CN_C5F0F  ((char)(0x80 + 97))
-#define CN_C624B  ((char)(0x80 + 98))
-#define CN_C626B  ((char)(0x80 + 99))
-#define CN_C62A5  ((char)(0x80 + 100))
-#define CN_C63A7  ((char)(0x80 + 101))
-#define CN_C63CF  ((char)(0x80 + 102))
-#define CN_C673A  ((char)(0x80 + 103))
-#define CN_C6A21  ((char)(0x80 + 104))
-#define CN_C6E90  ((char)(0x80 + 105))
-#define CN_C76D1  ((char)(0x80 + 106))
-#define CN_C76D8  ((char)(0x80 + 107))
-#define CN_C526F  ((char)(0x80 + 108))
-#define CN_C8B66  ((char)(0x80 + 109))
-#define CN_C9664  ((char)(0x80 + 110))
-#define CN_C9759  ((char)(0x80 + 111))
-#define CN_C5FD7  ((char)(0x80 + 112))
-#define CN_C9ED1  ((char)(0x80 + 113))
-#define CN_C5BA2  ((char)(0x80 + 114))
-#define CN_C5E1D  ((char)(0x80 + 115))
-#define CN_C56FD  ((char)(0x80 + 116))
-#define CN_C64CD  ((char)(0x80 + 117))
-#define CN_C4F5C  ((char)(0x80 + 118))
-#define CN_C65E5  ((char)(0x80 + 119))
-
-#define CN_C730E  ((char)(0x80 + 120))
-#define CN_C72D0  ((char)(0x80 + 121))
-#define CN_C8C03  ((char)(0x80 + 122))
-#define CN_C547C  ((char)(0x80 + 123))
-#define CN_C53EB  ((char)(0x80 + 124))
-#define CN_C5C16  ((char)(0x80 + 125))
-#define CN_C59CB  ((char)(0x80 + 126))
-#define CN_C9614  ((char)(0x80 + 127))
-
-/* 扩展槽位宏。展开为【两个】char 初始化元素，只能放在花括号行内：
- *   {CN_E0, CN_C6237, 0}  ->  {0x7F, 0x20, 0x80+38, 0}
- * 不要当普通表达式/数组下标/函数参数使用，也不要给整体加括号。 */
-#define CN_EXT(slot) ((char)FONT_CN_ESCAPE), \
-                     ((char)(FONT_CN_EXT_TRAIL_BASE + (slot)))
-
-/* BEGIN GENERATED CN_E MACROS (tools/font-source/gen_cn_ext.py) */
-/* END GENERATED CN_E MACROS */
+/* 汉字宏由 tools/font-source/gen_cn_ext.py 维护（索引 0..127 沿用旧字库
+ * 顺序，视觉不变；128..191 为扩展槽位，暂空）。 */
+/* BEGIN GENERATED CN MACROS (tools/font-source/gen_cn_ext.py) */
+#define CN_C4E0A FONT_CN_CHAR(0)
+#define CN_C4E0B FONT_CN_CHAR(1)
+#define CN_C4E24 FONT_CN_CHAR(2)
+#define CN_C4E2D FONT_CN_CHAR(3)
+#define CN_C4E3B FONT_CN_CHAR(4)
+#define CN_C4F4E FONT_CN_CHAR(5)
+#define CN_C4F60 FONT_CN_CHAR(6)
+#define CN_C4FE1 FONT_CN_CHAR(7)
+#define CN_C5168 FONT_CN_CHAR(8)
+#define CN_C5173 FONT_CN_CHAR(9)
+#define CN_C5178 FONT_CN_CHAR(10)
+#define CN_C5206 FONT_CN_CHAR(11)
+#define CN_C5E94 FONT_CN_CHAR(12)
+#define CN_C5355 FONT_CN_CHAR(13)
+#define CN_C82F1 FONT_CN_CHAR(14)
+#define CN_C538B FONT_CN_CHAR(15)
+#define CN_C539F FONT_CN_CHAR(16)
+#define CN_C53CC FONT_CN_CHAR(17)
+#define CN_C53D1 FONT_CN_CHAR(18)
+#define CN_C53F3 FONT_CN_CHAR(19)
+#define CN_C53F7 FONT_CN_CHAR(20)
+#define CN_C540D FONT_CN_CHAR(21)
+#define CN_C54CD FONT_CN_CHAR(22)
+#define CN_C56DE FONT_CN_CHAR(23)
+#define CN_C5766 FONT_CN_CHAR(24)
+#define CN_C589E FONT_CN_CHAR(25)
+#define CN_C58F0 FONT_CN_CHAR(26)
+#define CN_C590D FONT_CN_CHAR(27)
+#define CN_C5927 FONT_CN_CHAR(28)
+#define CN_C5B57 FONT_CN_CHAR(29)
+#define CN_C5BBD FONT_CN_CHAR(30)
+#define CN_C5C04 FONT_CN_CHAR(31)
+#define CN_C5DE6 FONT_CN_CHAR(32)
+#define CN_C5E26 FONT_CN_CHAR(33)
+#define CN_C5E73 FONT_CN_CHAR(34)
+#define CN_C5F00 FONT_CN_CHAR(35)
+#define CN_C5F3A FONT_CN_CHAR(36)
+#define CN_C606F FONT_CN_CHAR(37)
+#define CN_C6237 FONT_CN_CHAR(38)
+#define CN_C6309 FONT_CN_CHAR(39)
+#define CN_C63A5 FONT_CN_CHAR(40)
+#define CN_C6536 FONT_CN_CHAR(41)
+#define CN_C653E FONT_CN_CHAR(42)
+#define CN_C6587 FONT_CN_CHAR(43)
+#define CN_C65E0 FONT_CN_CHAR(44)
+#define CN_C6670 FONT_CN_CHAR(45)
+#define CN_C6700 FONT_CN_CHAR(46)
+#define CN_C6BB5 FONT_CN_CHAR(47)
+#define CN_C6BD4 FONT_CN_CHAR(48)
+#define CN_C6BD5 FONT_CN_CHAR(49)
+#define CN_C6CE2 FONT_CN_CHAR(50)
+#define CN_C6E05 FONT_CN_CHAR(51)
+#define CN_C70B9 FONT_CN_CHAR(52)
+#define CN_C7387 FONT_CN_CHAR(53)
+#define CN_C7528 FONT_CN_CHAR(54)
+#define CN_C7535 FONT_CN_CHAR(55)
+#define CN_C767E FONT_CN_CHAR(56)
+#define CN_C7801 FONT_CN_CHAR(57)
+#define CN_C7981 FONT_CN_CHAR(58)
+#define CN_C79F0 FONT_CN_CHAR(59)
+#define CN_C7A84 FONT_CN_CHAR(60)
+#define CN_C7AD9 FONT_CN_CHAR(61)
+#define CN_C7ECF FONT_CN_CHAR(62)
+#define CN_C7F57 FONT_CN_CHAR(63)
+#define CN_C8005 FONT_CN_CHAR(64)
+#define CN_C884C FONT_CN_CHAR(65)
+#define CN_C89C6 FONT_CN_CHAR(66)
+#define CN_C89C9 FONT_CN_CHAR(67)
+#define CN_C89E3 FONT_CN_CHAR(68)
+#define CN_C8BA4 FONT_CN_CHAR(69)
+#define CN_C8D85 FONT_CN_CHAR(70)
+#define CN_C8DE8 FONT_CN_CHAR(71)
+#define CN_C8F93 FONT_CN_CHAR(72)
+#define CN_C8FF7 FONT_CN_CHAR(73)
+#define CN_C901A FONT_CN_CHAR(74)
+#define CN_C9053 FONT_CN_CHAR(75)
+#define CN_C90E8 FONT_CN_CHAR(76)
+#define CN_C94C3 FONT_CN_CHAR(77)
+#define CN_C9501 FONT_CN_CHAR(78)
+#define CN_C9510 FONT_CN_CHAR(79)
+#define CN_C952E FONT_CN_CHAR(80)
+#define CN_C963F FONT_CN_CHAR(81)
+#define CN_C97F3 FONT_CN_CHAR(82)
+#define CN_C9891 FONT_CN_CHAR(83)
+#define CN_C9AD8 FONT_CN_CHAR(84)
+#define CN_C9ED8 FONT_CN_CHAR(85)
+#define CN_C56FE FONT_CN_CHAR(86)
+#define CN_C6807 FONT_CN_CHAR(87)
+#define CN_C666E FONT_CN_CHAR(88)
+#define CN_C5FEB FONT_CN_CHAR(89)
+#define CN_C901F FONT_CN_CHAR(90)
+#define CN_C675F FONT_CN_CHAR(91)
+#define CN_C4EC5 FONT_CN_CHAR(92)
+#define CN_C529F FONT_CN_CHAR(93)
+#define CN_C53BB FONT_CN_CHAR(94)
+#define CN_C542C FONT_CN_CHAR(95)
+#define CN_C5DEE FONT_CN_CHAR(96)
+#define CN_C5F0F FONT_CN_CHAR(97)
+#define CN_C624B FONT_CN_CHAR(98)
+#define CN_C626B FONT_CN_CHAR(99)
+#define CN_C62A5 FONT_CN_CHAR(100)
+#define CN_C63A7 FONT_CN_CHAR(101)
+#define CN_C63CF FONT_CN_CHAR(102)
+#define CN_C673A FONT_CN_CHAR(103)
+#define CN_C6A21 FONT_CN_CHAR(104)
+#define CN_C6E90 FONT_CN_CHAR(105)
+#define CN_C76D1 FONT_CN_CHAR(106)
+#define CN_C76D8 FONT_CN_CHAR(107)
+#define CN_C526F FONT_CN_CHAR(108)
+#define CN_C8B66 FONT_CN_CHAR(109)
+#define CN_C9664 FONT_CN_CHAR(110)
+#define CN_C9759 FONT_CN_CHAR(111)
+#define CN_C5FD7 FONT_CN_CHAR(112)
+#define CN_C9ED1 FONT_CN_CHAR(113)
+#define CN_C5BA2 FONT_CN_CHAR(114)
+#define CN_C5E1D FONT_CN_CHAR(115)
+#define CN_C56FD FONT_CN_CHAR(116)
+#define CN_C64CD FONT_CN_CHAR(117)
+#define CN_C4F5C FONT_CN_CHAR(118)
+#define CN_C65E5 FONT_CN_CHAR(119)
+#define CN_C730E FONT_CN_CHAR(120)
+#define CN_C72D0 FONT_CN_CHAR(121)
+#define CN_C8C03 FONT_CN_CHAR(122)
+#define CN_C547C FONT_CN_CHAR(123)
+#define CN_C53EB FONT_CN_CHAR(124)
+#define CN_C5C16 FONT_CN_CHAR(125)
+#define CN_C59CB FONT_CN_CHAR(126)
+#define CN_C9614 FONT_CN_CHAR(127)
+/* END GENERATED CN MACROS */
 
 #endif

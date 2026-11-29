@@ -227,7 +227,9 @@ const char gSubMenu_RESET[][5] FW_ASSET =
 
 const char gSubMenu_F_LOCK[][25] FW_ASSET =
 {
-    "DEFAULT+\n137-174\n400-470",
+    {CN_C9ED8, CN_C8BA4, '+', '\n',
+     '1', '3', '7', '-', '1', '7', '4', '\n',
+     '4', '0', '0', '-', '4', '7', '0', 0},
     "FCC HAM\n144-148\n420-450",
 #ifdef ENABLE_FEAT_F4HWN_CA
     "CA HAM\n144-148\n430-450",

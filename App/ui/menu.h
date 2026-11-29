@@ -217,7 +217,7 @@ extern const char            gSubMenu_RXMode[4][16];
 #endif
 
 #ifdef ENABLE_VOICE
-    extern const char        gSubMenu_VOICE[3][4];
+    extern const char        gSubMenu_VOICE[3][5];
 #endif
 extern const char            gSubMenu_MDF[4][15];
 #ifdef ENABLE_DTMF_CALLING
@@ -244,7 +244,7 @@ extern const char            gSubMenu_D_RSP[4][11];
         extern const char    gSubMenu_SET_AUD_AM[3][6];
     #endif
     #ifdef ENABLE_FEAT_F4HWN_LOGO_SAV
-        extern const char    gSubMenu_SET_SAV[][7];
+        extern const char    gSubMenu_SET_SAV[][9];
     #endif
 #endif
 
@@ -260,7 +260,7 @@ extern const char gSubMenu_PTT_ID[5][15];
 #endif
 
 extern const char            gSubMenu_ROGER[3][6];
-extern const char            gSubMenu_RESET[2][4];
+extern const char            gSubMenu_RESET[2][5];
 extern const char            gSubMenu_F_LOCK[F_LOCK_LEN][25];
 extern const char            gSubMenu_RX_TX[4][6];
 extern const char            gSubMenu_BAT_TXT[3][8];

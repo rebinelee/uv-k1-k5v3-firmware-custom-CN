@@ -102,10 +102,10 @@ void UI_GenerateChannelStringEx(char *pString, const bool bShowPrefix, const uin
 #define CN_DECODE_INVALID (-1)
 
 /* Decode one Chinese glyph at s[i] (length == strlen(s)).
- * Returns 0..FONT_CN_TOTAL_COUNT-1, or CN_DECODE_INVALID.
- * *consumed is 1 (base byte, non-glyph byte, or an invalid/dangling escape)
- * or 2 (a valid <0x7F><trail> pair). An invalid escape consumes only its
- * lead byte: the trail is left for the next iteration. */
+ * Every Chinese glyph is exactly two bytes: <0x7F><0x20 + index>.
+ * Returns 0..FONT_CN_COUNT-1, or CN_DECODE_INVALID.
+ * *consumed is 2 for a valid pair, 1 otherwise. A malformed pair consumes
+ * only the lead byte, so the following byte is handled normally. */
 static int UI_CN_DecodeAt(const char *s, size_t i, size_t length,
                           size_t *consumed)
 {
@@ -113,23 +113,20 @@ static int UI_CN_DecodeAt(const char *s, size_t i, size_t length,
 
     *consumed = 1u;
 
-    if (c == FONT_CN_ESCAPE)
+    if (c == FONT_CN_LEAD)
     {
-        unsigned char trail;
+        unsigned char index;
 
         if (i + 1u >= length)
-            return CN_DECODE_INVALID;    /* dangling escape at end of string */
+            return CN_DECODE_INVALID;    /* dangling lead at end of string */
 
-        trail = (unsigned char)s[i + 1u];
-        if (trail < FONT_CN_EXT_TRAIL_BASE || trail >= FONT_CN_EXT_TRAIL_END)
-            return CN_DECODE_INVALID;    /* keep the trail for the next pass */
-
+        index = (unsigned char)s[i + 1u];
         *consumed = 2u;
-        return (int)(FONT_CN_COUNT + (trail - FONT_CN_EXT_TRAIL_BASE));
-    }
+        if (index < FONT_CN_INDEX_BASE || index >= FONT_CN_INDEX_END)
+            return CN_DECODE_INVALID;
 
-    if (c >= FONT_CN_BASE && c < FONT_CN_BASE + FONT_CN_COUNT)
-        return (int)(c - FONT_CN_BASE);
+        return (int)(index - FONT_CN_INDEX_BASE);
+    }
 
     return CN_DECODE_INVALID;
 }
@@ -142,14 +139,7 @@ void UI_PrintStringBuffer(const char *pString, uint8_t *buffer, const uint8_t *f
         size_t used;
         const int g = UI_CN_DecodeAt(pString, i, Length, &used);
         if (g >= 0) {
-            if (g < (int)FONT_CN_COUNT)
-                memcpy(buffer + pos, gFontCN_Big[g], FONT_CN_WIDTH);
-#ifdef ENABLE_FEAT_F4HWN_FW_ASSETS
-            else
-                FW_ASSETS_Read(gFontCN_Ext[g - (int)FONT_CN_COUNT],
-                               buffer + pos, FONT_CN_HALF_BYTES);
-#endif
-            /* without assets an ext glyph just advances: blank cell */
+            memcpy(buffer + pos, gFontCN[g], FONT_CN_WIDTH);
             pos += FONT_CN_WIDTH + 1u;
         } else {
             const unsigned char c = (unsigned char)pString[i];
@@ -189,8 +179,8 @@ void UI_PrintString(const char *pString, uint8_t Start, uint8_t End, uint8_t Lin
     unsigned int totalWidth = 0;
 
     // Mixed CN/ASCII text has variable width, so centering must sum each glyph.
-    // A <0x7F><trail> escape pair counts as ONE 17 px cell (the trail must
-    // not be counted again as an ASCII byte).
+    // A <0x7F><index> pair is ONE 17 px cell; its index byte must not be
+    // counted again as an ASCII byte.
     for (i = 0; i < Length; )
     {
         size_t used;
@@ -211,25 +201,9 @@ void UI_PrintString(const char *pString, uint8_t Start, uint8_t End, uint8_t Lin
         const int g = UI_CN_DecodeAt(pString, i, Length, &used);
         if (g >= 0)
         {
-            if (g < (int)FONT_CN_COUNT)
-            {
-                memcpy(gFrameBuffer[Line + 0] + ofs, gFontCN_Big[g], FONT_CN_WIDTH);
-                memcpy(gFrameBuffer[Line + 1] + ofs,
-                       gFontCN_Big[g] + FONT_CN_HALF_BYTES, FONT_CN_WIDTH);
-            }
-#ifdef ENABLE_FEAT_F4HWN_FW_ASSETS
-            else
-            {
-                /* gFontCN_Ext lives in the asset zone: address it only
-                 * through FW_ASSETS_Read, never dereference it. */
-                const int e = g - (int)FONT_CN_COUNT;
-                FW_ASSETS_Read(gFontCN_Ext[e],
-                               gFrameBuffer[Line + 0] + ofs, FONT_CN_HALF_BYTES);
-                FW_ASSETS_Read(gFontCN_Ext[e] + FONT_CN_HALF_BYTES,
-                               gFrameBuffer[Line + 1] + ofs, FONT_CN_HALF_BYTES);
-            }
-#endif
-            /* without assets an ext glyph just advances: blank cell */
+            memcpy(gFrameBuffer[Line + 0] + ofs, gFontCN[g], FONT_CN_WIDTH);
+            memcpy(gFrameBuffer[Line + 1] + ofs,
+                   gFontCN[g] + FONT_CN_HALF_BYTES, FONT_CN_WIDTH);
             ofs += FONT_CN_WIDTH + 1u;
         }
         else
@@ -271,9 +245,9 @@ void UI_PrintStringSmall(const char *pString, uint8_t Start, uint8_t End, uint8_
     const unsigned int char_spacing = FONT_SMALL_WIDTH + 1u;
     unsigned int totalWidth = 0;
 
-    /* Sum real glyph widths: a CN cell (base or escape pair) is 17 px,
-     * printable ASCII and space are 7 px, an invalid escape is 0. The old
-     * Length * 7 math mis-centered any mixed CN/ASCII line. */
+    /* Sum real glyph widths: a CN pair is 17 px, printable ASCII and
+     * space are 7 px, an invalid lead is 0. The old Length * 7 math
+     * mis-centered any mixed CN/ASCII line. */
     for (size_t i = 0; i < Length; ) {
         size_t used;
         if (UI_CN_DecodeAt(pString, i, Length, &used) >= 0)

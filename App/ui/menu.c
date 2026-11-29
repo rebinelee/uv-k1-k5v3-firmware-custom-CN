@@ -136,7 +136,7 @@ const char gSubMenu_RXMode[][16] FW_ASSET =
 };
 
 #ifdef ENABLE_VOICE
-    const char gSubMenu_VOICE[][4] FW_ASSET =
+    const char gSubMenu_VOICE[][5] FW_ASSET =
     {
         {CN_C5173, 0},                  // 关
         {CN_C4E2D, CN_C6587, 0},        // 中文
@@ -188,7 +188,7 @@ const char gSubMenu_PONMSG[][8] FW_ASSET =
 };
 
 #if defined(ENABLE_FEAT_F4HWN) && defined(ENABLE_FEAT_F4HWN_LOGO_SAV)
-const char gSubMenu_SET_SAV[][7] FW_ASSET =
+const char gSubMenu_SET_SAV[][9] FW_ASSET =
 {
     {CN_C5173, 0},                                    // 关
     "LOGO",
@@ -204,7 +204,7 @@ const char gSubMenu_ROGER[][6] FW_ASSET =
     "MDC"
 };
 
-const char gSubMenu_RESET[][4] FW_ASSET =
+const char gSubMenu_RESET[][5] FW_ASSET =
 {
     "VFO",
     {CN_C5168, CN_C90E8, 0}     // 全部

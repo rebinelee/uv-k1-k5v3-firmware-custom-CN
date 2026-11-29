@@ -310,7 +310,6 @@ endif()
 # from multiboot, and UV Studio writes the pack through its UART commands.
 enable_feature(ENABLE_FEAT_F4HWN_FW_ASSETS
     fw_assets.c
-    font_cn_ext.c
 )
 if(ENABLE_FEAT_F4HWN_FW_ASSETS AND NOT (ENABLE_FEAT_F4HWN_MULTIBOOT AND (ENABLE_UART OR ENABLE_USB)))
     message(FATAL_ERROR "ENABLE_FEAT_F4HWN_FW_ASSETS requires ENABLE_FEAT_F4HWN_MULTIBOOT (running slot, asset zones) and a serial link (ENABLE_UART or ENABLE_USB) to upload the assets.")

@@ -1,12 +1,16 @@
 # -*- coding: utf-8 -*-
-r"""Generate Chinese extension glyphs (slots 0..95, glyph index 128..223).
+r"""Generate Chinese glyphs for the unified two-byte font table.
+
+Encoding (see App/font_cn.h): every Chinese glyph is two bytes,
+  <0x7F><0x20 + index>,  index = 0..223 (FONT_CN_COUNT = 224).
+The table gFontCN lives in internal flash and is used by every build.
 
 Pipeline: wenquanyi_11pt.pcf --pcf2bdf--> BDF --this script--> C data.
 
 The four rules from App/font_cn.h are enforced mechanically:
  1. source font is wenquanyi_11pt.pcf (11pt / 15px), converted by pcf2bdf;
- 2. before anything else the script re-derives 中 (U+4E2D, base index 3) and
-    号 (U+53F7, base index 20) and compares them byte-for-byte with
+ 2. before anything else the script re-derives 中 (U+4E2D, index 3) and
+    号 (U+53F7, index 20) and compares them byte-for-byte with
     App/font_cn.c -- a mismatch aborts;
  3. no vertical centering: cell row = BDF row index (row_off = 0);
  4. no PIL / font renderer: raw pcf2bdf bitmap rows only.
@@ -18,14 +22,14 @@ Cell layout (16x16, 32 bytes, column-major):
 Usage:
   python tools/font-source/gen_cn_ext.py --check
       validate the pipeline against 中/号 only (writes nothing)
-  python tools/font-source/gen_cn_ext.py --add U+4E2D=0 --add 举=1 [--write]
-      dry-run (stdout) assignment of codepoints to slots 0..95;
-      with --write, update the marker regions in App/font_cn.h (CN_E macros)
-      and App/font_cn_ext.c (glyph table). Re-running with the same
-      assignment is idempotent.
+  python tools/font-source/gen_cn_ext.py --add U+4E2D=128 [--write]
+      fill index 128 with 中 (dry-run prints C code); --write updates
+      the marker regions in App/font_cn.h (CN_C macros) and
+      App/font_cn.c (glyph table). Unassigned slots stay {0}.
+      Existing rows/macros are preserved; re-running is idempotent.
 
 pcf2bdf: taken from PATH, otherwise via WSL ("wsl pcf2bdf"). Debian/Ubuntu:
-  wsl -e sudo apt-get install -y pcf2bdf
+  wsl -u root -e apt-get install -y pcf2bdf
 """
 
 import argparse
@@ -39,7 +43,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 
-EXT_COUNT = 96
+COUNT = 224
 GLYPH_BYTES = 32
 HALF_BYTES = 16
 CELL_SIZE = 16
@@ -47,13 +51,12 @@ CELL_SIZE = 16
 CHECK_GLYPHS = ((0x4E2D, 3, "中"), (0x53F7, 20, "号"))   # must match font_cn.c
 
 HEADER_PATH = REPO / "App" / "font_cn.h"
-TABLE_PATH = REPO / "App" / "font_cn_ext.c"
-BASE_C_PATH = REPO / "App" / "font_cn.c"
+TABLE_PATH = REPO / "App" / "font_cn.c"
 
-HEADER_BEGIN = "/* BEGIN GENERATED CN_E MACROS (tools/font-source/gen_cn_ext.py) */"
-HEADER_END = "/* END GENERATED CN_E MACROS */"
-TABLE_BEGIN = "/* BEGIN GENERATED CN_EXT GLYPHS (tools/font-source/gen_cn_ext.py) */"
-TABLE_END = "/* END GENERATED CN_EXT GLYPHS */"
+HEADER_BEGIN = "/* BEGIN GENERATED CN MACROS (tools/font-source/gen_cn_ext.py) */"
+HEADER_END = "/* END GENERATED CN MACROS */"
+TABLE_BEGIN = "/* BEGIN GENERATED CN GLYPHS (tools/font-source/gen_cn_ext.py) */"
+TABLE_END = "/* END GENERATED CN GLYPHS */"
 
 
 # ---------------------------------------------------------------- BDF input
@@ -83,8 +86,8 @@ def ensure_bdf(args):
                            check=True)
         except (FileNotFoundError, subprocess.CalledProcessError):
             raise SystemExit("pcf2bdf not found. Install it (WSL: "
-                             "wsl -e sudo apt-get install -y pcf2bdf) or pass "
-                             "--bdf with a preconverted file.")
+                             "wsl -u root -e apt-get install -y pcf2bdf) or "
+                             "pass --bdf with a preconverted file.")
     return out
 
 
@@ -136,40 +139,52 @@ def glyph_bytes(glyph):
     return data
 
 
-# ------------------------------------------------------- base table ground truth
+# --------------------------------------------------- existing table / macros
 
-def parse_base_table(path):
-    """{base index: 32 bytes} from App/font_cn.c rows like '{0x..,}, // [3] 中'."""
-    table = {}
-    pattern = re.compile(
-        r"\{\s*((?:0x[0-9A-Fa-f]{1,2}\s*,\s*)*0x[0-9A-Fa-f]{1,2})\s*\}\s*,\s*"
-        r"//\s*\[(\d+)\]")
-    for match in pattern.finditer(Path(path).read_text(encoding="utf-8")):
+ROW_RE = re.compile(
+    r"\{\s*((?:0x[0-9A-Fa-f]{1,2}\s*,\s*)*0x[0-9A-Fa-f]{1,2})\s*\}\s*,\s*"
+    r"//\s*\[(\d+)\]\s*(\S*)")
+
+
+def parse_rows(path):
+    """{index: (32-byte list, name)} from App/font_cn.c marker region."""
+    rows = {}
+    for match in ROW_RE.finditer(Path(path).read_text(encoding="utf-8")):
         index = int(match.group(2))
-        if index in table:
-            raise SystemExit("duplicate base index %d in %s" % (index, path))
-        table[index] = [int(b, 16) for b in re.findall(r"0x[0-9A-Fa-f]{1,2}",
-                                                       match.group(1))]
-    return table
+        data = [int(b, 16) for b in re.findall(r"0x[0-9A-Fa-f]{1,2}",
+                                               match.group(1))]
+        if len(data) != GLYPH_BYTES:
+            raise SystemExit("row %d has %d bytes (expected %d)"
+                             % (index, len(data), GLYPH_BYTES))
+        rows[index] = (data, match.group(3))
+    return rows
 
 
-def self_check(glyphs, base_table):
+MACRO_RE = re.compile(r"#define\s+(CN_C[0-9A-F]{4})\s+FONT_CN_CHAR\((\d+)\)")
+
+
+def parse_macros(path):
+    return {m.group(1): int(m.group(2))
+            for m in MACRO_RE.finditer(Path(path).read_text(encoding="utf-8"))}
+
+
+def self_check(glyphs, rows):
     ok = True
     for cp, index, name in CHECK_GLYPHS:
-        if index not in base_table or len(base_table[index]) != GLYPH_BYTES:
-            raise SystemExit("cannot read base glyph %d (%s) from font_cn.c"
+        if index not in rows:
+            raise SystemExit("cannot read glyph %d (%s) from font_cn.c"
                              % (index, name))
         if cp not in glyphs:
             raise SystemExit("codepoint U+%04X (%s) missing from the BDF"
                              % (cp, name))
         generated = glyph_bytes(glyphs[cp])
-        expected = base_table[index]
+        expected = rows[index][0]
         if generated == expected:
-            print("self-check OK: %s (U+%04X, base index %d) matches "
-                  "byte-for-byte" % (name, cp, index))
+            print("self-check OK: %s (U+%04X, index %d) matches byte-for-byte"
+                  % (name, cp, index))
         else:
             ok = False
-            print("self-check FAILED for %s (U+%04X, base index %d):"
+            print("self-check FAILED for %s (U+%04X, index %d):"
                   % (name, cp, index))
             print("  expected: %s" % " ".join("%02X" % b for b in expected))
             print("  generated: %s" % " ".join("%02X" % b for b in generated))
@@ -177,17 +192,17 @@ def self_check(glyphs, base_table):
         raise SystemExit("self-check failed: bit order / column layout / row "
                          "offset do not match the existing font; do not use "
                          "the output")
-    return True
 
 
 # ------------------------------------------------------------------ output
 
 def parse_add(spec):
-    """'U+4E2D=0' or '中=0' -> (codepoint, slot)."""
+    """'U+4E2D=128' or '中=128' -> (codepoint, index)."""
     key, _, slot_text = spec.partition("=")
     slot = int(slot_text)
-    if not 0 <= slot < EXT_COUNT:
-        raise SystemExit("slot %d out of range 0..%d in %r" % (slot, EXT_COUNT - 1, spec))
+    if not 0 <= slot < COUNT:
+        raise SystemExit("index %d out of range 0..%d in %r"
+                         % (slot, COUNT - 1, spec))
     if key.upper().startswith("U+"):
         cp = int(key[2:], 16)
     else:
@@ -197,29 +212,26 @@ def parse_add(spec):
     return cp, slot
 
 
-def render_table(assigns):
-    """96 rows: assigned slots carry their glyph, the rest stay {0}."""
+def render_table(rows):
     lines = []
-    for slot in range(EXT_COUNT):
-        if slot in assigns:
-            cp = assigns[slot][0]
-            data = assigns[slot][2]
-            char = assigns[slot][3]
+    for index in range(COUNT):
+        if index in rows and any(rows[index][0]):
+            data, name = rows[index]
             cells = ", ".join("0x%02X" % b for b in data)
-            lines.append("    {%s},    // [ext %d] U+%04X %s"
-                         % (cells, slot, cp, char))
+            lines.append("    {%s},    // [%d] %s" % (cells, index, name))
+        elif index in rows:
+            name = rows[index][1]
+            lines.append("    {0},    // [%d] %s"
+                         % (index, name if name else "empty"))
         else:
-            lines.append("    {0},                         // [ext %d] empty" % slot)
+            lines.append("    {0},    // [%d] empty" % index)
     return "\n".join(lines)
 
 
-def render_macros(assigns):
+def render_macros(macros):
     lines = []
-    for slot in sorted(assigns):
-        cp = assigns[slot][0]
-        char = assigns[slot][3]
-        lines.append("#define CN_E%d CN_EXT(%d)    /* [ext %d] U+%04X %s */"
-                     % (slot, slot, slot, cp, char))
+    for name, index in sorted(macros.items(), key=lambda kv: (kv[1], kv[0])):
+        lines.append("#define %s FONT_CN_CHAR(%d)" % (name, index))
     return "\n".join(lines)
 
 
@@ -242,42 +254,50 @@ def main():
                     help="validate the pipeline against 中/号 and exit "
                          "(the default when no --add is given)")
     ap.add_argument("--add", action="append", default=[],
-                    help="assign a codepoint to a slot, e.g. U+4E2D=0 or 中=0")
+                    help="fill a glyph index, e.g. U+4E2D=128 or 中=128")
     ap.add_argument("--write", action="store_true",
-                    help="update App/font_cn.h and App/font_cn_ext.c "
+                    help="update App/font_cn.h and App/font_cn.c "
                          "(default: dry-run to stdout)")
     ap.add_argument("--header", default=str(HEADER_PATH))
     ap.add_argument("--table", default=str(TABLE_PATH))
-    ap.add_argument("--base-c", default=str(BASE_C_PATH))
     args = ap.parse_args()
 
     glyphs = parse_bdf(ensure_bdf(args))
-    base_table = parse_base_table(args.base_c)
-    self_check(glyphs, base_table)
+    rows = parse_rows(args.table)
+    macros = parse_macros(args.header)
+    self_check(glyphs, rows)
 
-    assigns = {}
+    if not args.add:
+        print("no --add given: pipeline validated, nothing to generate")
+        return
+
+    reverse = {index: name for name, index in macros.items()}
+
     for spec in args.add:
         cp, slot = parse_add(spec)
-        if slot in assigns:
-            raise SystemExit("slot %d assigned twice" % slot)
-        if any(a[0] == cp for a in assigns.values()):
-            raise SystemExit("codepoint U+%04X assigned twice" % cp)
+        name = "CN_C%04X" % cp
+        if name in macros and macros[name] != slot:
+            raise SystemExit("%s already mapped to index %d, refusing to "
+                             "move it to %d" % (name, macros[name], slot))
+        if slot in reverse and reverse[slot] != name:
+            raise SystemExit("index %d already belongs to %s, refusing to "
+                             "overwrite it with %s"
+                             % (slot, reverse[slot], name))
         if cp not in glyphs:
             raise SystemExit("codepoint U+%04X missing from the BDF" % cp)
         data = glyph_bytes(glyphs[cp])
         if len(data) != GLYPH_BYTES:
             raise SystemExit("internal error: glyph size")
-        assigns[slot] = (cp, slot, data, chr(cp))
+        rows[slot] = (data, chr(cp))
+        macros[name] = slot
+        print("assign %s -> index %d (trail 0x%02X)"
+              % (chr(cp), slot, 0x20 + slot))
 
-    if not assigns:
-        print("no --add given: pipeline validated, nothing to generate")
-        return
-
-    table_code = render_table(assigns)
-    macro_code = render_macros(assigns)
+    table_code = render_table(rows)
+    macro_code = render_macros(macros)
 
     if not args.write:
-        print("--- App/font_cn_ext.c (marker region) ---")
+        print("--- App/font_cn.c (marker region) ---")
         print(table_code)
         print("--- App/font_cn.h (marker region) ---")
         print(macro_code)
@@ -294,8 +314,8 @@ def main():
         replace_region(header_path.read_text(encoding="utf-8"),
                        HEADER_BEGIN, HEADER_END, macro_code),
         encoding="utf-8")
-    print("written: %d assigned slot(s), %d empty"
-          % (len(assigns), EXT_COUNT - len(assigns)))
+    print("written: %d glyph(s) assigned, %d empty"
+          % (sum(1 for r in rows.values() if any(r[0])), COUNT))
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 ## Project
 - Bare-metal firmware for Quansheng UV-K1 / UV-K5 V3 (PY32F071, Cortex-M0+). This fork is the Chinese-localized F4HWN firmware; UV-K5 V1 (DP32G030) is a different MCU and is not supported.
-- Linker limits: 118 KB internal flash from `0x08002800` (bootloader reserved) and 16 KB RAM (`Core/py32f071xb.ld`); since v7.0.0 read-only UI data (menu names, English small fonts, bitmaps, QR codes) may live in an external-flash asset zone (16 KB per slot) instead. The unified 7 KB `gFontCN[224][32]` glyph table stays in internal flash in every build. Check the linker report before adding features.
+- Linker limits: 118 KB internal flash from `0x08002800` (bootloader reserved) and 16 KB RAM (`Core/py32f071xb.ld`); since v7.0.0 read-only UI data (menu names, English small fonts, bitmaps, QR codes) may live in an external-flash asset zone (16 KB per slot) instead. The unified 7 KB `gFontCN[224][32]` glyph table follows the other fonts: `FW_ASSET` (asset zone) when `ENABLE_FEAT_F4HWN_FW_ASSETS` is on, internal flash otherwise (Custom). Check the linker report before adding features.
 
 ## Documentation
 - User-facing docs (the Chinese README section, release notes, PR descriptions) use plain Markdown: no decorative emoji in headings, bullets or links. The upstream English section of `README.md`, including its donation thanks, is kept as-is.
@@ -30,7 +30,7 @@
 
 ## Chinese UI / font
 - Chinese text is two bytes per glyph: `<0x7F><0x20 + index>`, index `0..223`. The renderer does not decode UTF-8, so raw Chinese in a string literal renders as garbage. UI strings must use the generated `CN_C<codepoint>` macros (e.g. `CN_C4E2D` = 中); each expands to TWO char initializer elements.
-- The unified table `gFontCN[224][32]` lives in internal flash in every build (including Custom). Index bytes are always `>= 0x20`, so `strlen` and the menu line scanners (`String[i] >= 32`) stay valid; `0x80..0xFF` no longer mean anything on their own.
+- The unified table `gFontCN[224][32]` is tagged `FW_ASSET`, like the English fonts: in asset builds it is copied to the external flash asset zone and must only be read through `FW_ASSETS_Read`; in Custom (no assets) it is an internal `const` table read with `memcpy`. Never dereference it directly. Index bytes are always `>= 0x20`, so `strlen` and the menu line scanners (`String[i] >= 32`) stay valid; `0x80..0xFF` no longer mean anything on their own.
 - A Chinese glyph occupies two bytes in a row: grow fixed-width `gSubMenu_*[][W]` tables and any `char buf[sizeof(row)]` accordingly. Never hand-type the `0x7F`/index pair; never use `CN_C*` as an expression, array index or function argument (initializer rows only, and do not wrap the macro in parentheses).
 - Never put glyph index bytes in channel names or other byte-scanned fields (`rxtx_log.c`, `app_overlay.c` truncate on bytes `< 127`); menu tables only.
 - Treat `App/font_cn.h` / `font_cn.c` as the glyph source of truth and `tools/font-source/gen_cn_ext.py` as the generator. Read the four rules at the top of `font_cn.h` and `tools/font-source/README.md` before adding or changing a glyph: extract from `tools/font-source/wenquanyi_11pt.pcf` via `pcf2bdf`, never render with PIL/another engine, and do not vertically center. The generator refuses to write anything unless its 中/号 byte-for-byte self-check passes.

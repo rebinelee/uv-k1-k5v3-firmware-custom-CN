@@ -121,10 +121,10 @@ static int UI_CN_DecodeAt(const char *s, size_t i, size_t length,
             return CN_DECODE_INVALID;    /* dangling lead at end of string */
 
         index = (unsigned char)s[i + 1u];
-        *consumed = 2u;
         if (index < FONT_CN_INDEX_BASE || index >= FONT_CN_INDEX_END)
-            return CN_DECODE_INVALID;
+            return CN_DECODE_INVALID;    /* consume only the lead byte */
 
+        *consumed = 2u;
         return (int)(index - FONT_CN_INDEX_BASE);
     }
 
@@ -435,6 +435,11 @@ static void sort(int16_t *a, int16_t *b)
 
       while ((c = *p++) && c != '\0') {
         uint8_t glyph[3];
+
+        /* The 3x5 table is ASCII 0x20..0x7F only; skip CN lead/index
+         * bytes instead of indexing out of bounds. */
+        if (c < 0x20u || c > 0x7Fu)
+          continue;
 
         c -= 0x20;
         FW_ASSETS_Read(gFont3x5[c], glyph, sizeof(glyph));

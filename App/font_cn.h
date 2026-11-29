@@ -30,9 +30,10 @@
  *
  * 编码：所有汉字统一两字节 <0x7F><0x20+index>，index = 0..191。
  *   索引字节始终 >= 0x20，不会出现 NUL 或 '\n'，strlen / 换行扫描安全；
- *   0x80..0xFF 不再单独表示字形。字模表 gFontCN 常驻内部 flash，
- *   所有构建（含 Custom）都可用。新增汉字用
- *   tools/font-source/gen_cn_ext.py 生成，不要手写裸字节。
+ *   0x80..0xFF 不再单独表示字形。字模表 gFontCN 与英文字体一致：
+ *   资产构建进外部 flash 资产区（FW_ASSETS_Read 读取），Custom 无资产时
+ *   编入内部 flash。新增汉字用 tools/font-source/gen_cn_ext.py 生成，
+ *   不要手写裸字节。
  * ═════════════════════════════════════════════════════════════
  */
 

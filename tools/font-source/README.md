@@ -29,7 +29,7 @@ wsl -u root -e apt-get install -y pcf2bdf
 python tools/font-source/gen_cn_ext.py --check
 
 # 2) 灌字（dry-run 打印；加 --write 落盘）：
-python tools/font-source/gen_cn_ext.py --add U+4E2D=128 --add 测=129 [--write]
+python tools/font-source/gen_cn_ext.py --add 举=128 --add 测=129 [--write]
 ```
 
 - 脚本每次运行都先把「中」(U+4E2D)、「号」(U+53F7) 与 `App/font_cn.c`

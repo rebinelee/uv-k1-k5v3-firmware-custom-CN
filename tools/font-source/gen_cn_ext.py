@@ -3,7 +3,9 @@ r"""Generate Chinese glyphs for the unified two-byte font table.
 
 Encoding (see App/font_cn.h): every Chinese glyph is two bytes,
   <0x7F><0x20 + index>,  index = 0..191 (FONT_CN_COUNT = 192).
-The table gFontCN lives in internal flash and is used by every build.
+The table gFontCN is FW_ASSET like the English fonts: it lives in the
+external asset zone in asset builds (Fusion/Service) and in internal
+flash in Custom (no assets).
 
 Pipeline: wenquanyi_11pt.pcf --pcf2bdf--> BDF --this script--> C data.
 
@@ -22,8 +24,8 @@ Cell layout (16x16, 32 bytes, column-major):
 Usage:
   python tools/font-source/gen_cn_ext.py --check
       validate the pipeline against 中/号 only (writes nothing)
-  python tools/font-source/gen_cn_ext.py --add U+4E2D=128 [--write]
-      fill index 128 with 中 (dry-run prints C code); --write updates
+  python tools/font-source/gen_cn_ext.py --add 举=128 [--write]
+      fill index 128 with 举 (dry-run prints C code); --write updates
       the marker regions in App/font_cn.h (CN_C macros) and
       App/font_cn.c (glyph table). Unassigned slots stay {0}.
       Existing rows/macros are preserved; re-running is idempotent.
@@ -150,6 +152,8 @@ def parse_rows(path):
     rows = {}
     for match in ROW_RE.finditer(Path(path).read_text(encoding="utf-8")):
         index = int(match.group(2))
+        if index in rows:
+            raise SystemExit("duplicate glyph row [%d] in %s" % (index, path))
         inner = match.group(1).strip()
         if inner == "0":
             data = [0] * GLYPH_BYTES
@@ -257,7 +261,7 @@ def main():
                     help="validate the pipeline against 中/号 and exit "
                          "(the default when no --add is given)")
     ap.add_argument("--add", action="append", default=[],
-                    help="fill a glyph index, e.g. U+4E2D=128 or 中=128")
+                    help="fill a glyph index, e.g. 举=128 or U+4E3E=128")
     ap.add_argument("--write", action="store_true",
                     help="update App/font_cn.h and App/font_cn.c "
                          "(default: dry-run to stdout)")
@@ -267,6 +271,10 @@ def main():
 
     glyphs = parse_bdf(ensure_bdf(args))
     rows = parse_rows(args.table)
+    if len(rows) != COUNT:
+        raise SystemExit("expected %d glyph rows in %s, parsed %d; fix the "
+                         "marker region or the row comments before writing"
+                         % (COUNT, args.table, len(rows)))
     macros = parse_macros(args.header)
     self_check(glyphs, rows)
 
@@ -293,6 +301,7 @@ def main():
             raise SystemExit("internal error: glyph size")
         rows[slot] = (data, chr(cp))
         macros[name] = slot
+        reverse[slot] = name
         print("assign %s -> index %d (trail 0x%02X)"
               % (chr(cp), slot, 0x20 + slot))
 
@@ -317,8 +326,9 @@ def main():
         replace_region(header_path.read_text(encoding="utf-8"),
                        HEADER_BEGIN, HEADER_END, macro_code),
         encoding="utf-8")
+    assigned = sum(1 for r in rows.values() if any(r[0]))
     print("written: %d glyph(s) assigned, %d empty"
-          % (sum(1 for r in rows.values() if any(r[0])), COUNT))
+          % (assigned, COUNT - assigned))
 
 
 if __name__ == "__main__":

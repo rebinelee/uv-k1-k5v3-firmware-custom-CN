@@ -139,11 +139,9 @@ void UI_PrintStringBuffer(const char *pString, uint8_t *buffer, const uint8_t *f
         size_t used;
         const int g = UI_CN_DecodeAt(pString, i, Length, &used);
         if (g >= 0) {
-#ifdef ENABLE_FEAT_F4HWN_FW_ASSETS
-            FW_ASSETS_Read(gFontCN[g], buffer + pos, FONT_CN_HALF_BYTES);
-#else
-            memcpy(buffer + pos, gFontCN[g], FONT_CN_WIDTH);
-#endif
+            uint8_t cell[FONT_CN_GLYPH_BYTES];
+            FONT_CN_LoadGlyph((uint8_t)g, cell);
+            memcpy(buffer + pos, cell, FONT_CN_HALF_BYTES);
             pos += FONT_CN_WIDTH + 1u;
         } else {
             const unsigned char c = (unsigned char)pString[i];
@@ -205,18 +203,11 @@ void UI_PrintString(const char *pString, uint8_t Start, uint8_t End, uint8_t Lin
         const int g = UI_CN_DecodeAt(pString, i, Length, &used);
         if (g >= 0)
         {
-#ifdef ENABLE_FEAT_F4HWN_FW_ASSETS
-            /* gFontCN lives in the asset zone: address it through
-             * FW_ASSETS_Read, never dereference it. */
-            FW_ASSETS_Read(gFontCN[g],
-                           gFrameBuffer[Line + 0] + ofs, FONT_CN_HALF_BYTES);
-            FW_ASSETS_Read(gFontCN[g] + FONT_CN_HALF_BYTES,
-                           gFrameBuffer[Line + 1] + ofs, FONT_CN_HALF_BYTES);
-#else
-            memcpy(gFrameBuffer[Line + 0] + ofs, gFontCN[g], FONT_CN_WIDTH);
+            uint8_t cell[FONT_CN_GLYPH_BYTES];
+            FONT_CN_LoadGlyph((uint8_t)g, cell);
+            memcpy(gFrameBuffer[Line + 0] + ofs, cell, FONT_CN_HALF_BYTES);
             memcpy(gFrameBuffer[Line + 1] + ofs,
-                   gFontCN[g] + FONT_CN_HALF_BYTES, FONT_CN_WIDTH);
-#endif
+                   cell + FONT_CN_HALF_BYTES, FONT_CN_HALF_BYTES);
             ofs += FONT_CN_WIDTH + 1u;
         }
         else

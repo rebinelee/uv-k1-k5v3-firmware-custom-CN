@@ -14,6 +14,19 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v3
 
+    - name: Verify packed Chinese font
+      run: |
+        python3 tools/font-source/gen_cn_ext.py --verify \
+          --dump-cells "$RUNNER_TEMP/cn_expected.txt"
+
+    - name: Host-check the C glyph decoder
+      run: |
+        gcc -std=c11 -Wall -Wextra -IApp \
+          tools/font-source/cn_decode_test.c App/font_cn.c \
+          -o "$RUNNER_TEMP/cn_decode_test"
+        "$RUNNER_TEMP/cn_decode_test" > "$RUNNER_TEMP/cn_got.txt"
+        diff -u "$RUNNER_TEMP/cn_expected.txt" "$RUNNER_TEMP/cn_got.txt"
+
     - name: Compile firmware
       run: |
         chmod +x compile-firmware.sh
@@ -21,6 +34,12 @@ jobs:
         mkdir -p compiled-firmware
         cp build/Fusion/f4hwn.fusion.bin compiled-firmware/
         cp build/Fusion/f4hwn.fusion.hex compiled-firmware/
+
+    - name: Check asset zone budget
+      run: |
+        size=$(wc -c < build/Fusion/f4hwn.fusion.assets.bin | tr -d ' ')
+        echo "asset pack: $size B (zone 16,384 B)"
+        test "$size" -le 13384
 
     - name: Upload firmware artifact
       uses: actions/upload-artifact@v4

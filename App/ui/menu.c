@@ -212,9 +212,7 @@ const char gSubMenu_RESET[][5] FW_ASSET =
 
 const char gSubMenu_F_LOCK[][25] FW_ASSET =
 {
-    {CN_C9ED8, CN_C8BA4, '+', '\n',
-     '1', '3', '7', '-', '1', '7', '4', '\n',
-     '4', '0', '0', '-', '4', '7', '0', 0},
+    "DEFAULT+\n137-174\n400-470",
     "FCC HAM\n144-148\n420-450",
 #ifdef ENABLE_FEAT_F4HWN_CA
     "CA HAM\n144-148\n430-450",
@@ -229,8 +227,8 @@ const char gSubMenu_F_LOCK[][25] FW_ASSET =
 #ifdef ENABLE_FEAT_F4HWN_GMRS_FRS_MURS
     "GMRS\nFRS\nMURS",
 #endif
-    {CN_C5168, CN_C90E8, '\n', CN_C7981, CN_C7528, 0},      // 全部\n禁用
-    {CN_C5168, CN_C90E8, '\n', CN_C89E3, CN_C9501, 0}       // 全部\n解锁
+    "DISABLE\nALL",
+    "UNLOCK\nALL"
 };
 
 const char gSubMenu_RX_TX[][6] FW_ASSET =

@@ -202,39 +202,7 @@ const uint8_t gFontCN[FONT_CN_COUNT][FONT_CN_GLYPH_BYTES] FW_ASSET = {
     {0},    // [189] empty
     {0},    // [190] empty
     {0},    // [191] empty
-    {0},    // [192] empty
-    {0},    // [193] empty
-    {0},    // [194] empty
-    {0},    // [195] empty
-    {0},    // [196] empty
-    {0},    // [197] empty
-    {0},    // [198] empty
-    {0},    // [199] empty
-    {0},    // [200] empty
-    {0},    // [201] empty
-    {0},    // [202] empty
-    {0},    // [203] empty
-    {0},    // [204] empty
-    {0},    // [205] empty
-    {0},    // [206] empty
-    {0},    // [207] empty
-    {0},    // [208] empty
-    {0},    // [209] empty
-    {0},    // [210] empty
-    {0},    // [211] empty
-    {0},    // [212] empty
-    {0},    // [213] empty
-    {0},    // [214] empty
-    {0},    // [215] empty
-    {0},    // [216] empty
-    {0},    // [217] empty
-    {0},    // [218] empty
-    {0},    // [219] empty
-    {0},    // [220] empty
-    {0},    // [221] empty
-    {0},    // [222] empty
-    {0},    // [223] empty
-    /* END GENERATED CN GLYPHS */
+/* END GENERATED CN GLYPHS */
 };
 
 _Static_assert(sizeof(gFontCN) == FONT_CN_COUNT * FONT_CN_GLYPH_BYTES,

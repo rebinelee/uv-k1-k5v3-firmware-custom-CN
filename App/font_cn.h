@@ -28,7 +28,7 @@
  * 上述四条任意一条没做到 → 编出来字形不对 → 白等 3 轮 CI。
  * 不想再栽第五回的话，老老实实按步骤来。
  *
- * 编码：所有汉字统一两字节 <0x7F><0x20+index>，index = 0..223。
+ * 编码：所有汉字统一两字节 <0x7F><0x20+index>，index = 0..191。
  *   索引字节始终 >= 0x20，不会出现 NUL 或 '\n'，strlen / 换行扫描安全；
  *   0x80..0xFF 不再单独表示字形。字模表 gFontCN 常驻内部 flash，
  *   所有构建（含 Custom）都可用。新增汉字用
@@ -43,7 +43,7 @@
 #define FONT_CN_WIDTH       16
 #define FONT_CN_GLYPH_BYTES 32u
 #define FONT_CN_HALF_BYTES  16u
-#define FONT_CN_COUNT       224u
+#define FONT_CN_COUNT       192u
 
 #define FONT_CN_LEAD        0x7Fu
 #define FONT_CN_INDEX_BASE  0x20u
@@ -65,7 +65,7 @@ extern const uint8_t gFontCN[FONT_CN_COUNT][FONT_CN_GLYPH_BYTES];
                             ((char)(FONT_CN_INDEX_BASE + (index)))
 
 /* 汉字宏由 tools/font-source/gen_cn_ext.py 维护（索引 0..127 沿用旧字库
- * 顺序，视觉不变；128..223 为扩展槽位，暂空）。 */
+ * 顺序，视觉不变；128..191 为扩展槽位，暂空）。 */
 /* BEGIN GENERATED CN MACROS (tools/font-source/gen_cn_ext.py) */
 #define CN_C4E0A FONT_CN_CHAR(0)
 #define CN_C4E0B FONT_CN_CHAR(1)

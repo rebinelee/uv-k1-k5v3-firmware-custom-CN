@@ -2,7 +2,7 @@
 r"""Generate Chinese glyphs for the unified two-byte font table.
 
 Encoding (see App/font_cn.h): every Chinese glyph is two bytes,
-  <0x7F><0x20 + index>,  index = 0..223 (FONT_CN_COUNT = 224).
+  <0x7F><0x20 + index>,  index = 0..191 (FONT_CN_COUNT = 192).
 The table gFontCN lives in internal flash and is used by every build.
 
 Pipeline: wenquanyi_11pt.pcf --pcf2bdf--> BDF --this script--> C data.
@@ -43,7 +43,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 
-COUNT = 224
+COUNT = 192
 GLYPH_BYTES = 32
 HALF_BYTES = 16
 CELL_SIZE = 16
@@ -142,8 +142,7 @@ def glyph_bytes(glyph):
 # --------------------------------------------------- existing table / macros
 
 ROW_RE = re.compile(
-    r"\{\s*((?:0x[0-9A-Fa-f]{1,2}\s*,\s*)*0x[0-9A-Fa-f]{1,2})\s*\}\s*,\s*"
-    r"//\s*\[(\d+)\]\s*(\S*)")
+    r"\{\s*([^{}]*?)\s*\}\s*,\s*//\s*\[(\d+)\]\s*(\S*)")
 
 
 def parse_rows(path):
@@ -151,8 +150,12 @@ def parse_rows(path):
     rows = {}
     for match in ROW_RE.finditer(Path(path).read_text(encoding="utf-8")):
         index = int(match.group(2))
-        data = [int(b, 16) for b in re.findall(r"0x[0-9A-Fa-f]{1,2}",
-                                               match.group(1))]
+        inner = match.group(1).strip()
+        if inner == "0":
+            data = [0] * GLYPH_BYTES
+        else:
+            data = [int(b, 16) for b in re.findall(r"0x[0-9A-Fa-f]{1,2}",
+                                                   inner)]
         if len(data) != GLYPH_BYTES:
             raise SystemExit("row %d has %d bytes (expected %d)"
                              % (index, len(data), GLYPH_BYTES))

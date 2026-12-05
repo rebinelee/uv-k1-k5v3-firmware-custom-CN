@@ -2,10 +2,10 @@
 r"""Generate Chinese glyphs for the unified two-byte font table.
 
 Encoding (see App/font_cn.h): every Chinese glyph is two bytes,
-  <0x7F><0x20 + index>,  index = 0..191 (FONT_CN_COUNT = 192).
-The table gFontCN is FW_ASSET like the English fonts: it lives in the
-external asset zone in asset builds (Fusion/Service) and in internal
-flash in Custom (no assets).
+  <0x7F><0x20 + index>,  index = 0..127 (FONT_CN_COUNT = 128).
+The packed tables gFontCN_Data / gFontCN_Offset are FW_ASSET like the
+English fonts: they live in the external asset zone in asset builds
+(Fusion/Service) and in internal flash in Custom (no assets).
 
 Pipeline: wenquanyi_11pt.pcf --pcf2bdf--> BDF --this script--> C data.
 
@@ -23,7 +23,7 @@ Cell layout (16x16, 32 bytes, column-major):
 
 Storage: the source rows in App/font_cn.c are under #if 0 and are not
 compiled. The build uses a bounding-box packed table (gFontCN_Data +
-gFontCN_Offset, ~3.3 KB for 192 slots instead of 6.1 KB), decoded by
+gFontCN_Offset, ~3.5 KB for 128 slots instead of 4 KB), decoded by
 FONT_CN_LoadGlyph(). Each record is a 2-byte box header plus w*h
 column-major bits; empty slots have Offset[i] == Offset[i+1].
 
@@ -32,11 +32,14 @@ Usage:
       validate the pipeline against 中/号 only (writes nothing)
   python tools/font-source/gen_cn_ext.py --verify [--dump-cells FILE]
       validate the checked-in packed table against the source rows and
-      the CN_C macros; no pcf2bdf needed (CI uses this)
+      the CN_C macros (each macro must name its row's character); no
+      pcf2bdf needed (CI uses this)
   python tools/font-source/gen_cn_ext.py --repack [--write]
       regenerate the packed table from the source rows; no pcf2bdf
   python tools/font-source/gen_cn_ext.py --add 举=128 [--write]
-      fill index 128 with 举 (dry-run prints C code); --write updates
+      fill index 128 with 举 (dry-run prints C code). All 128 slots
+      0..127 are occupied, so this first requires raising COUNT and
+      FONT_CN_COUNT and appending an empty `{0}` row. --write updates
       the marker regions in App/font_cn.h (CN_C macros) and
       App/font_cn.c (source rows + packed table). Unassigned slots stay
       {0}. Existing rows/macros are preserved; re-running is idempotent.
@@ -57,7 +60,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 
-COUNT = 192
+COUNT = 128
 GLYPH_BYTES = 32
 HALF_BYTES = 16
 CELL_SIZE = 16
@@ -204,6 +207,17 @@ def parse_macros(path):
             for m in MACRO_RE.finditer(Path(path).read_text(encoding="utf-8"))}
 
 
+COUNT_RE = re.compile(r"#define\s+FONT_CN_COUNT\s+(\d+)u?\b")
+
+
+def parse_count(path):
+    """FONT_CN_COUNT declared in App/font_cn.h (must match COUNT)."""
+    match = COUNT_RE.search(Path(path).read_text(encoding="utf-8"))
+    if not match:
+        raise SystemExit("FONT_CN_COUNT not found in %s" % path)
+    return int(match.group(1))
+
+
 def self_check(glyphs, rows):
     ok = True
     for cp, index, name in CHECK_GLYPHS:
@@ -233,7 +247,7 @@ def self_check(glyphs, rows):
 # ------------------------------------------------------------------ output
 
 def parse_add(spec):
-    """'U+4E2D=128' or '中=128' -> (codepoint, index)."""
+    """'U+4E2D=<index>' or '中=<index>' -> (codepoint, index)."""
     key, _, slot_text = spec.partition("=")
     slot = int(slot_text)
     if not 0 <= slot < COUNT:
@@ -366,6 +380,8 @@ def render_packed(offsets, data):
     lines = [
         "/* GENERATED - do not edit. Change the source rows above, then run",
         " * tools/font-source/gen_cn_ext.py --repack --write. */",
+        "#define FONT_CN_PACKED_COUNT %du" % COUNT,
+        "",
         "const uint8_t gFontCN_Data[] FW_ASSET = {",
     ]
     for i in range(0, len(data), 16):
@@ -424,7 +440,7 @@ def self_test_codec():
             raise SystemExit("internal codec self-test failed for %r" % cell)
 
 
-def validate(rows, offsets, data, macros):
+def validate(rows, offsets, data, macros, require_macros=False):
     """Check packing invariants, source round-trip and macro targets."""
     if len(offsets) != COUNT + 1:
         raise SystemExit("expected %d offsets, got %d"
@@ -457,12 +473,20 @@ def validate(rows, offsets, data, macros):
                              % (name, index, COUNT - 1))
         if offsets[index] == offsets[index + 1]:
             raise SystemExit("%s points to empty slot %d" % (name, index))
+        expected = chr(int(name[4:], 16))
+        actual = rows[index][1]
+        if actual != expected:
+            raise SystemExit("%s points to slot %d, which is labelled %r, "
+                             "not %r" % (name, index, actual, expected))
         owned.add(index)
     for index in range(COUNT):
         if offsets[index] != offsets[index + 1] and index not in owned:
-            print("warning: glyph %d has data but no CN_C macro; it costs "
-                  "%d bytes and is unreachable" %
-                  (index, offsets[index + 1] - offsets[index]))
+            message = ("glyph %d has data but no CN_C macro; it costs "
+                       "%d bytes and is unreachable"
+                       % (index, offsets[index + 1] - offsets[index]))
+            if require_macros:
+                raise SystemExit(message)
+            print("warning: " + message)
 
     self_test_codec()
     used = sum(1 for i in range(COUNT) if offsets[i] != offsets[i + 1])
@@ -493,7 +517,8 @@ def main():
     ap.add_argument("--dump-cells", metavar="PATH",
                     help="with --verify, write one 64-hex-digit line per slot")
     ap.add_argument("--add", action="append", default=[],
-                    help="fill a glyph index, e.g. 举=128 or U+4E3E=128")
+                    help="fill a glyph index, e.g. 举=128 or U+4E3E=128 "
+                         "(requires growing COUNT first)")
     ap.add_argument("--write", action="store_true",
                     help="update App/font_cn.h and App/font_cn.c "
                          "(default: dry-run to stdout)")
@@ -506,13 +531,23 @@ def main():
 
     if (args.verify or args.repack) and args.add:
         raise SystemExit("--verify/--repack cannot be combined with --add")
+    if args.verify and (args.repack or args.write):
+        raise SystemExit("--verify cannot be combined with --repack or --write")
     if args.dump_cells and not args.verify:
         raise SystemExit("--dump-cells requires --verify")
+
+    declared = parse_count(header_path)
+    if declared != COUNT:
+        raise SystemExit("%s declares FONT_CN_COUNT %d but this script "
+                         "generates %d slots; update COUNT and the glyph rows, "
+                         "then run --repack --write"
+                         % (header_path, declared, COUNT))
 
     if args.verify:
         rows = parse_rows(table_path)
         offsets, data = parse_packed(table_path.read_text(encoding="utf-8"))
-        validate(rows, offsets, data, parse_macros(header_path))
+        validate(rows, offsets, data, parse_macros(header_path),
+                 require_macros=True)
         if args.dump_cells:
             dump_cells(rows, args.dump_cells)
         return

@@ -11,23 +11,23 @@
 
 ## 编码与容量
 
-所有汉字统一为两字节 `<0x7F><0x20 + index>`，index = 0..191：
+所有汉字统一为两字节 `<0x7F><0x20 + index>`，index = 0..127：
 
 - 索引字节始终 ≥ 0x20，不会出现 NUL 或 `\n`，`strlen` 和菜单换行扫描安全；
 - `0x80..0xFF` 不再单独表示字形；
 - 字模表与英文字体一致：启用资产时随 `.fw_assets` 存外部 flash 资产区
   （`FW_ASSETS_Read` 读取），Custom 无资产时编入内部 flash；
-- 索引 0..127 沿用旧字库顺序（视觉不变），128..191 为扩展槽位；
-- 当前 192 槽中 128 个已用、64 个空槽。
+- 索引 0..127 沿用旧字库顺序（视觉不变）；
+- 当前 128 个槽位全部已用。
 
 ## 存储格式（包围盒压缩）
 
-`App/font_cn.c` 里的 192 行 32 字节字形只是源数据，包在 `#if 0` 内，不编入
+`App/font_cn.c` 里的 128 行 32 字节字形只是源数据，包在 `#if 0` 内，不编入
 固件。构建使用的是同文件里的两段 `FW_ASSET` 数组：
 
 - `gFontCN_Data[]`：非空字形的记录串；
-- `gFontCN_Offset[193]`：每个槽位在 `gFontCN_Data` 中的 `uint16` 字节偏移；
-  `Offset[i] == Offset[i+1]` 表示空槽，`Offset[192] == sizeof(gFontCN_Data)`。
+- `gFontCN_Offset[129]`：每个槽位在 `gFontCN_Data` 中的 `uint16` 字节偏移；
+  `Offset[i] == Offset[i+1]` 表示空槽，`Offset[128] == sizeof(gFontCN_Data)`。
 
 每条记录 = 2 字节包围盒头 + `w*h` 个列优先、LSB-first 的墨迹位：
 
@@ -37,7 +37,7 @@
   单元（前 16 字节 rows 0-7，后 16 字节 rows 8-15），两条渲染路径的像素
   语义不变。
 
-实测（当前 192 槽）：6,144 B → 3,686 B（−40%），解码结果与源字形逐字节
+实测（当前 128 槽）：4,096 B → 3,558 B（−13%），解码结果与源字形逐字节
 一致。对比过的方案：逐字节 RLE/PackBits 对真实字形只能压到 ~91%；LZSS 可到
 ~48%，但必须从流起点解码，无法随机取字；包围盒 + 静态 Huffman 只再多省约
 450 B，却要位流读取器和码表，不划算；12×12 降采样有损，不采用。
@@ -52,16 +52,20 @@ wsl -u root -e apt-get install -y pcf2bdf
 python tools/font-source/gen_cn_ext.py --check
 
 # 2) 灌字（dry-run 打印；加 --write 落盘）：
-python tools/font-source/gen_cn_ext.py --add 举=128 --add 测=129 [--write]
+#    128 个槽位已全部占用；先同步增大脚本 COUNT 与 FONT_CN_COUNT，
+#    并在源字形区追加空的 {0} 行，再指定新索引。
+python tools/font-source/gen_cn_ext.py --add 举=128 [--write]
 ```
 
 - 脚本每次运行都先把「中」(U+4E2D)、「号」(U+53F7) 与 `App/font_cn.c`
   逐字节比对，不一致直接退出——位序/列序/行偏移错误在本地就拦下。
 - `--write` 更新 `App/font_cn.h` 的宏区和 `App/font_cn.c` 的源字形 +
   packed 区；产出 `#define CN_C<codepoint> FONT_CN_CHAR(<index>)` 与
-  192 行字形表（未分配槽位为 `{0}`）。packed 区由脚本生成，不要手改。
-- 不需要 PCF 的检查：`--verify` 校验 packed 表与源字形逐字节一致、且每个
-  `CN_C` 宏都不指向空槽；`--repack [--write]` 只从源字形重生成 packed 区。
+  128 行字形表（未分配槽位为 `{0}`）。packed 区由脚本生成，不要手改。
+- 不需要 PCF 的检查：`--verify` 校验 packed 表与源字形逐字节一致、每个
+  `CN_C` 宏都不指向空槽且宏名对应的码位与字形行标签一致、没有带数据却无宏
+  的孤儿字形；`--repack [--write]` 从源字形重生成 packed 区（`--write` 同时
+  重写 `#if 0` 源字形行区域）。`--verify` 与 `--repack` / `--write` 互斥。
   CI 在构建前运行 `--verify`，并用主机 gcc 编译 `cn_decode_test.c` 校验
   C 解码器。
 - 索引一经分配不要再改序号；同一索引已有其他字时会拒绝覆盖。

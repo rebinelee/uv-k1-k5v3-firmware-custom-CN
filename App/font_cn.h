@@ -4,7 +4,7 @@
  * ═════════════════════════════════════════════════════════════
  *
  * 存储: gFontCN_Data[] + gFontCN_Offset[]（包围盒变长压缩，FW_ASSET），
- *   192 槽约 3.3–3.7 KB；只能经 FONT_CN_LoadGlyph() 解码读取。
+ *   128 槽约 3.5 KB；只能经 FONT_CN_LoadGlyph() 解码读取。
  * 解码后的单元: 每字 32 字节
  *   前 16 bytes = 上半段 16 列（rows 0-7）
  *   后 16 bytes = 下半段 16 列（rows 8-15）
@@ -30,7 +30,7 @@
  * 上述四条任意一条没做到 → 编出来字形不对 → 白等 3 轮 CI。
  * 不想再栽第五回的话，老老实实按步骤来。
  *
- * 编码：所有汉字统一两字节 <0x7F><0x20+index>，index = 0..191。
+ * 编码：所有汉字统一两字节 <0x7F><0x20+index>，index = 0..127。
  *   索引字节始终 >= 0x20，不会出现 NUL 或 '\n'，strlen / 换行扫描安全；
  *   0x80..0xFF 不再单独表示字形。压缩字模表与英文字体一致：
  *   资产构建进外部 flash 资产区（FW_ASSETS_Read 读取），Custom 无资产时
@@ -46,7 +46,7 @@
 #define FONT_CN_WIDTH       16
 #define FONT_CN_GLYPH_BYTES 32u
 #define FONT_CN_HALF_BYTES  16u
-#define FONT_CN_COUNT       192u
+#define FONT_CN_COUNT       128u
 
 #define FONT_CN_LEAD        0x7Fu
 #define FONT_CN_INDEX_BASE  0x20u
@@ -76,7 +76,7 @@ void FONT_CN_LoadGlyph(uint8_t index, uint8_t out[FONT_CN_GLYPH_BYTES]);
                             ((char)(FONT_CN_INDEX_BASE + (index)))
 
 /* 汉字宏由 tools/font-source/gen_cn_ext.py 维护（索引 0..127 沿用旧字库
- * 顺序，视觉不变；128..191 为扩展槽位，暂空）。 */
+ * 顺序，视觉不变）。 */
 /* BEGIN GENERATED CN MACROS (tools/font-source/gen_cn_ext.py) */
 #define CN_C4E0A FONT_CN_CHAR(0)
 #define CN_C4E0B FONT_CN_CHAR(1)

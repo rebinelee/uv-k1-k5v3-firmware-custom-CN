@@ -1,5 +1,5 @@
 /*
- * 中文字库位图数据（统一两字节编码，索引 0..191）
+ * 中文字库位图数据（统一两字节编码，索引 0..127）
  * ⚠️ 请先阅读 font_cn.h 顶部的「添加新字必读警告」(四条戒律) 再修改本文件！
  */
 
@@ -140,70 +140,6 @@
     {0x00, 0x20, 0x10, 0x0C, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x04, 0x08, 0x30, 0x00, 0x00, 0x00, 0x00, 0x21, 0x21, 0x11, 0x11, 0x09, 0x05, 0x03, 0x05, 0x09, 0x11, 0x11, 0x21, 0x21, 0x00, 0x00, 0x00},    // [125] 尖
     {0x08, 0xC8, 0x3F, 0x08, 0x88, 0x78, 0x20, 0x30, 0x2C, 0x23, 0x20, 0x28, 0x30, 0x60, 0x00, 0x00, 0x20, 0x10, 0x0D, 0x02, 0x05, 0x0C, 0x00, 0x3F, 0x11, 0x11, 0x11, 0x11, 0x3F, 0x00, 0x00, 0x00},    // [126] 始
     {0x00, 0xF8, 0x01, 0x4A, 0x96, 0x40, 0x52, 0x52, 0xF2, 0x4A, 0x4A, 0x42, 0xFF, 0x02, 0x00, 0x00, 0x00, 0x3F, 0x00, 0x02, 0x1F, 0x00, 0x1F, 0x09, 0x09, 0x09, 0x1F, 0x20, 0x3F, 0x00, 0x00, 0x00},    // [127] 阔
-    {0},    // [128] empty
-    {0},    // [129] empty
-    {0},    // [130] empty
-    {0},    // [131] empty
-    {0},    // [132] empty
-    {0},    // [133] empty
-    {0},    // [134] empty
-    {0},    // [135] empty
-    {0},    // [136] empty
-    {0},    // [137] empty
-    {0},    // [138] empty
-    {0},    // [139] empty
-    {0},    // [140] empty
-    {0},    // [141] empty
-    {0},    // [142] empty
-    {0},    // [143] empty
-    {0},    // [144] empty
-    {0},    // [145] empty
-    {0},    // [146] empty
-    {0},    // [147] empty
-    {0},    // [148] empty
-    {0},    // [149] empty
-    {0},    // [150] empty
-    {0},    // [151] empty
-    {0},    // [152] empty
-    {0},    // [153] empty
-    {0},    // [154] empty
-    {0},    // [155] empty
-    {0},    // [156] empty
-    {0},    // [157] empty
-    {0},    // [158] empty
-    {0},    // [159] empty
-    {0},    // [160] empty
-    {0},    // [161] empty
-    {0},    // [162] empty
-    {0},    // [163] empty
-    {0},    // [164] empty
-    {0},    // [165] empty
-    {0},    // [166] empty
-    {0},    // [167] empty
-    {0},    // [168] empty
-    {0},    // [169] empty
-    {0},    // [170] empty
-    {0},    // [171] empty
-    {0},    // [172] empty
-    {0},    // [173] empty
-    {0},    // [174] empty
-    {0},    // [175] empty
-    {0},    // [176] empty
-    {0},    // [177] empty
-    {0},    // [178] empty
-    {0},    // [179] empty
-    {0},    // [180] empty
-    {0},    // [181] empty
-    {0},    // [182] empty
-    {0},    // [183] empty
-    {0},    // [184] empty
-    {0},    // [185] empty
-    {0},    // [186] empty
-    {0},    // [187] empty
-    {0},    // [188] empty
-    {0},    // [189] empty
-    {0},    // [190] empty
-    {0},    // [191] empty
 /* END GENERATED CN GLYPHS */
 #endif
 
@@ -213,6 +149,8 @@
 /* BEGIN GENERATED CN PACKED DATA (tools/font-source/gen_cn_ext.py) */
 /* GENERATED - do not edit. Change the source rows above, then run
  * tools/font-source/gen_cn_ext.py --repack --write. */
+#define FONT_CN_PACKED_COUNT 128u
+
 const uint8_t gFontCN_Data[] FW_ASSET = {
     0x00, 0xDD, 0x00, 0x20, 0x00, 0x08, 0x00, 0x02, 0x80, 0x00, 0x20, 0x00, 0xF8, 0xFF, 0x83, 0x80,
     0x20, 0x20, 0x08, 0x08, 0x02, 0x82, 0x80, 0x00, 0x20, 0x00, 0x08, 0x10, 0xCD, 0x01, 0x20, 0x00,
@@ -434,13 +372,7 @@ const uint16_t gFontCN_Offset[FONT_CN_COUNT + 1] FW_ASSET = {
     2165, 2190, 2217, 2239, 2266, 2291, 2318, 2345, 2370, 2397, 2424, 2449,
     2476, 2501, 2528, 2552, 2577, 2604, 2631, 2658, 2685, 2712, 2737, 2764,
     2791, 2818, 2843, 2870, 2897, 2924, 2951, 2978, 3003, 3028, 3055, 3080,
-    3096, 3121, 3146, 3173, 3200, 3223, 3248, 3275, 3300, 3300, 3300, 3300,
-    3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300,
-    3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300,
-    3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300,
-    3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300,
-    3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300, 3300,
-    3300,
+    3096, 3121, 3146, 3173, 3200, 3223, 3248, 3275, 3300,
 };
 /* END GENERATED CN PACKED DATA */
 
@@ -493,9 +425,9 @@ void FONT_CN_LoadGlyph(uint8_t index, uint8_t out[FONT_CN_GLYPH_BYTES])
     }
 }
 
-_Static_assert(sizeof(gFontCN_Offset) ==
-               (FONT_CN_COUNT + 1u) * sizeof(uint16_t),
-               "CN offset table must have FONT_CN_COUNT + 1 entries");
+_Static_assert(FONT_CN_COUNT == FONT_CN_PACKED_COUNT,
+               "packed CN font slot count does not match FONT_CN_COUNT; "
+               "rerun gen_cn_ext.py --repack --write");
 _Static_assert(sizeof(gFontCN_Data) <= 0xFFFFu,
                "packed CN data exceeds the uint16 offset range");
 _Static_assert(sizeof(gFontCN_Data) + sizeof(gFontCN_Offset) <=

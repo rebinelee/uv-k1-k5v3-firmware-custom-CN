@@ -24,7 +24,7 @@ int main(void)
 
         FONT_CN_LoadGlyph((uint8_t)i, cell);
         for (unsigned int b = 0; b < FONT_CN_GLYPH_BYTES; b++)
-            printf("%02X", cell[b]);
+            printf("%02X", (unsigned)cell[b]);
         putchar('\n');
     }
     return 0;

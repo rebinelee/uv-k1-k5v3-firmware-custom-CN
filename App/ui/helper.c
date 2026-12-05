@@ -194,7 +194,12 @@ void UI_PrintString(const char *pString, uint8_t Start, uint8_t End, uint8_t Lin
     }
 
     if (End > Start)
-        Start += (((End - Start) - totalWidth) + 1) / 2;
+    {
+        const unsigned int available = (unsigned int)(End - Start) + 1u;
+
+        if (available > totalWidth)
+            Start += (available - totalWidth) / 2u;
+    }
 
     uint8_t ofs = Start;
     for (i = 0; i < Length; )
@@ -262,7 +267,10 @@ void UI_PrintStringSmall(const char *pString, uint8_t Start, uint8_t End, uint8_
     }
 
     if (End > Start) {
-        Start += (((End - Start) - totalWidth) + 1) / 2;
+        const unsigned int available = (unsigned int)(End - Start) + 1u;
+
+        if (available > totalWidth)
+            Start += (available - totalWidth) / 2u;
     }
 
     UI_PrintStringBuffer(pString, gFrameBuffer[Line] + Start, font);

@@ -1727,7 +1727,7 @@ void UI_DisplayMain(void)
                     // if (RxBlink == 0 || RxBlink == 1) {
                         if(gRxVfo->Modulation == MODULATION_AM) {
                             #ifdef ENABLE_FEAT_F4HWN_AUDIO
-                                FW_ASSETS_STRCPY(String, gSubMenu_SET_AUD_AM, gSetting_set_audio_am);
+                                FW_ASSETS_STRCPY(String, gSubMenu_SET_AUD_AM_STATUS, gSetting_set_audio_am);
                             #else
                                 strcpy(String, "AIR");
                             #endif
@@ -1737,7 +1737,7 @@ void UI_DisplayMain(void)
                         }
                         else {
                             #ifdef ENABLE_FEAT_F4HWN_AUDIO
-                                FW_ASSETS_STRCPY(String, gSubMenu_SET_AUD_FM, gSetting_set_audio_fm);
+                                FW_ASSETS_STRCPY(String, gSubMenu_SET_AUD_FM_STATUS, gSetting_set_audio_fm);
                             #else
                                 strcpy(String, "RX");
                             #endif

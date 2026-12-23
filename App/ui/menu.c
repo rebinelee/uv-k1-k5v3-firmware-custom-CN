@@ -140,12 +140,12 @@ uint8_t gCpyCfgProgress;
 
 const char gSubMenu_RXMode[][16] FW_ASSET =
 {
-    {CN_C4EC5, CN_C4E3B, CN_C9891, 0},                    // 单主频
-    {CN_C53CC, CN_C6536, CN_C54CD, CN_C5E94, 0},           // 双接收应
-    {CN_C4E3B, CN_C53D1, CN_C526F, CN_C6536, 0},          // 主发射收
+    {CN_C4EC5, CN_C4E3B, CN_C9891, 0},                    // 仅主频
+    {CN_C53CC, CN_C6536, CN_C54CD, CN_C5E94, 0},           // 双收响应
+    {CN_C4E3B, CN_C53D1, CN_C526F, CN_C6536, 0},          // 主发副收
     {CN_C53CC, CN_C6536, CN_C4E3B, CN_C53D1, 0},          // 双收主发
 #ifdef ENABLE_FEAT_F4HWN_FULL_WATCH
-    {CN_C5168, CN_C6536, CN_C54CD, CN_C5E94, 0},          // 全接收应
+    {CN_C5168, CN_C6536, CN_C54CD, CN_C5E94, 0},          // 全收响应
     {CN_C5168, CN_C6536, CN_C4E3B, CN_C53D1, 0}           // 全收主发
 #endif
 };
@@ -321,10 +321,10 @@ const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
 
     const char gSubMenu_SET_LCK[][17] FW_ASSET =
     {
-        {CN_C6309, CN_C952E, 0},                            // 按键
-        {CN_C952E, '+', CN_C64CD, CN_C4F5C, 0},             // 键+操作
-        {CN_C952E, '+', 'P', 'T', 'T', 0},                  // 键+PTT
-        {CN_C952E, '+', CN_C64CD, CN_C4F5C, '+', 'P', 'T', 'T', 0}   // 键+操作+PTT
+        {CN_C6309, CN_C952E, 0},                                                       // 按键
+        {CN_C6309, CN_C952E, '\n', CN_C64CD, CN_C4F5C, 0},                             // 按键\n操作
+        {CN_C6309, CN_C952E, '\n', 'P', 'T', 'T', 0},                                  // 按键\nPTT
+        {CN_C6309, CN_C952E, '\n', CN_C64CD, CN_C4F5C, '\n', 'P', 'T', 'T', 0}         // 按键\n操作\nPTT
     };
 
     const char gSubMenu_SET_MET[][8] FW_ASSET =
@@ -354,8 +354,25 @@ const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
         const char gSubMenu_SET_AUD_AM[][6] FW_ASSET =
         {
             {CN_C5C16, CN_C9510, 0},      // 尖锐
-            {CN_C539F, CN_C59CB, 0},      // 原厂
+            {CN_C539F, CN_C59CB, 0},      // 原始
             {CN_C5F00, CN_C9614, 0}       // 开阔
+        };
+
+        /* Main-screen RX badge: ASCII values for the 3x5 tiny font. */
+        const char gSubMenu_SET_AUD_FM_STATUS[][6] FW_ASSET =
+        {
+            "FLAT",
+            "CLEAN",
+            "MID",
+            "BOOST",
+            "MAX"
+        };
+
+        const char gSubMenu_SET_AUD_AM_STATUS[][6] FW_ASSET =
+        {
+            "SHARP",
+            "STOCK",
+            "OPEN"
         };
     #endif
 
@@ -393,7 +410,7 @@ const char gSubMenu_SCRAMBLER[][7] FW_ASSET =
 #define SIDE_NAME_VFOMR         {'V', 'F', 'O', '\n', CN_C4FE1, CN_C9053, 0}   // VFO\n信道
 #define SIDE_NAME_MODE          {CN_C6A21, CN_C5F0F, 0}                        // 模式
 #define SIDE_NAME_RXMODE        {CN_C63A5, CN_C6536, 0}                        // 接收
-#define SIDE_NAME_MAINONLY      {CN_C4EC5, CN_C4E3B, CN_C9891, 0}              // 单主频
+#define SIDE_NAME_MAINONLY      {CN_C4EC5, CN_C4E3B, CN_C9891, 0}              // 仅主频
 #define SIDE_NAME_WN            {CN_C5BBD, CN_C5E26, '\n', CN_C7A84, CN_C5E26, 0}  // 宽带\n窄带
 #define SIDE_NAME_MUTE          {CN_C9759, CN_C97F3, 0}                        // 静音
 #define SIDE_NAME_RXA           {CN_C97F3, CN_C9891, 0}                        // 音频

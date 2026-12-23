@@ -53,7 +53,8 @@ python tools/font-source/gen_cn_ext.py --check
 
 # 2) 灌字（dry-run 打印；加 --write 落盘）：
 #    128 个槽位已全部占用；先同步增大脚本 COUNT 与 FONT_CN_COUNT，
-#    并在源字形区追加空的 {0} 行，再指定新索引。
+#    并在源字形区追加带索引注释的空行 `{0},    // [128] empty`，
+#    再指定新索引。
 python tools/font-source/gen_cn_ext.py --add 举=128 [--write]
 ```
 

@@ -5,7 +5,7 @@ Encoding (see App/font_cn.h): every Chinese glyph is two bytes,
   <0x7F><0x20 + index>,  index = 0..127 (FONT_CN_COUNT = 128).
 The packed tables gFontCN_Data / gFontCN_Offset are FW_ASSET like the
 English fonts: they live in the external asset zone in asset builds
-(Fusion/Service) and in internal flash in Custom (no assets).
+(Fusion) and in internal flash in Custom (no assets).
 
 Pipeline: wenquanyi_11pt.pcf --pcf2bdf--> BDF --this script--> C data.
 
@@ -39,7 +39,8 @@ Usage:
   python tools/font-source/gen_cn_ext.py --add 举=128 [--write]
       fill index 128 with 举 (dry-run prints C code). All 128 slots
       0..127 are occupied, so this first requires raising COUNT and
-      FONT_CN_COUNT and appending an empty `{0}` row. --write updates
+      FONT_CN_COUNT and appending an indexed empty row such as
+      `{0},    // [128] empty`. --write updates
       the marker regions in App/font_cn.h (CN_C macros) and
       App/font_cn.c (source rows + packed table). Unassigned slots stay
       {0}. Existing rows/macros are preserved; re-running is idempotent.

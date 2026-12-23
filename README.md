@@ -23,7 +23,7 @@
 ## v8.0.0-cn 更新内容
 
 - 同步上游 F4HWN v8.0.0（52 个提交）：新增 Fusion 常驻 APRS 后台接收与 8 KiB APRS 日志，以及 `MyCall`、`AprsRx`、`AprsAk`、`AprsBn`、`RfLog` 菜单
-- Overlay 应用改为 768 KiB 分页应用池，应用集合扩展到 51 个：新增 AirCopy、RF Log、PMR446、Bad Apple，APRS 与 Sonde 合并为分页式应用，移除 CW QSO Auto，`ATIS DSC RX` 改名 `DSC RX`
+- Overlay 应用改为 768 KiB 分页应用池，应用集合扩展到 51 个：新增 AirCopy、RF Log、PMR446、Bad Apple，APRS 与 Sonde 合并为分页式应用，原频谱分析改为分页式 Spectrum 应用，移除 CW QSO Auto，`ATIS DSC RX` 改名 `DSC RX`
 - Fusion 支持完整外部 Flash 备份、恢复和出厂重置；移除 Service 版，预设保留 `Custom`、`Fusion`、`All`
 - RF Log 改为 `RfLog` 菜单开关（默认关闭），日志查看器移入 RF Log 应用；`CpyCfg` 配置复制菜单为可选功能，发布默认关闭
 - 汉化层适配：合并上游新增菜单与设置逻辑，保留全部中文子菜单表；新增侧键动作标签 `APRS 接收`；`MyCall` 空值显示为 `无`；新菜单名称、OFF/ON、CAL 等按规则保持英文
@@ -35,10 +35,10 @@
 | 资源 | 已用 | 总容量 | 占用率 |
 |------|------|--------|--------|
 | **RAM** | 14,192 B | 16 KB | 87% |
-| **内部 FLASH** | 108,676 B | 118 KB | 90% |
-| **外部 FLASH 资产区** | 12,816 B | 16 KB | 78% |
+| **内部 FLASH** | 109,564 B | 118 KB | 91% |
+| **外部 FLASH 资产区** | 12,864 B | 16 KB | 79% |
 
-中文字库采用包围盒压缩存储，128 槽共 3,558 B（数据 3,300 B + 偏移表 258 B，原 4,096 B），随英文字体存入外部 flash 资产区。v7.0.0 起菜单名称、英文小字体、位图等只读数据移入每槽 16 KB 的外部 flash 资产区，由 UV Studio 随 `.bin` 一起写入。以上数据取自 ARM GCC 13.3.rel1 构建的链接器报告，资产区剩余 3,568 B。
+中文字库采用包围盒压缩存储，128 槽共 3,558 B（数据 3,300 B + 偏移表 258 B，原 4,096 B），随英文字体存入外部 flash 资产区。v7.0.0 起菜单名称、英文小字体、位图等只读数据移入每槽 16 KB 的外部 flash 资产区，由 UV Studio 随 `.bin` 一起写入。以上数据取自 ARM GCC 13.3.rel1 构建输出：内部 flash 固件镜像 109,564 B（含 888 B multiboot RAM stub 加载镜像；链接器 FLASH 统计 108,676 B），资产包 12,864 B（资产区剩余 3,520 B）。
 
 ## 兼容设备
 

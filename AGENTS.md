@@ -6,7 +6,7 @@
 
 ## Documentation
 - User-facing docs (the Chinese README section, release notes, PR descriptions) use plain Markdown: no decorative emoji in headings, bullets or links. The upstream English section of `README.md`, including its donation thanks, is kept as-is.
-- Release assets follow upstream naming and include the version: `f4hwn.<edition>.<version>.bin`, for example `f4hwn.fusion.v7.0.0-cn.bin`. Build outputs stay `f4hwn.fusion.bin`; rename only when uploading a release.
+- Release assets follow upstream naming and include the version: `f4hwn.<edition>.<version>.bin`, for example `f4hwn.fusion.v8.0.0-cn.bin`. Build outputs stay `f4hwn.fusion.bin`; rename only when uploading a release.
 - Release notes are written in Chinese and follow the existing structure: summary, change list, verification results (CI build and flash/RAM use), and artifact names.
 
 ## Build and verification
@@ -15,10 +15,10 @@
 - Download a run's artifact from the Actions page or with `gh run download <run-id> -n f4hwn-fusion-cn-firmware`.
 - There are no unit tests or test target; a successful firmware build is the verification.
 - Local reproduction: `./compile-firmware.sh Fusion` (Docker + Bash, ARM GCC 13.3.rel1; first run builds image `uvk1-uvk5v3`). The old `compile-with-docker.sh` only forwards to the new script.
-- Presets: `Custom`, `Fusion`, `Service`, `All` (upstream v7.0.0 collapsed the old Transfer/FieldOps/Labs/Max presets). `Fusion` is the default and the release build; `All` builds Custom, Fusion and Service.
+- Presets: `Custom`, `Fusion`, `All` (upstream v8.0.0 removed the Service edition; `All` currently builds `Fusion` only). `Fusion` is the default and the release build.
 - Outputs are `build/<Preset>/<TARGET>.{elf,image.bin,assets.bin,bin,hex,map}`. With assets enabled, the release `.bin` = firmware image + asset pack (`-R .fw_assets` objcopy plus `cmake/pack_fw_assets.py`); `.hex` is the internal image ONLY (no text assets — flashing it alone gives blank menus). Users must flash the `.bin` with UV Studio, which writes the asset zone too.
 - Direct CMake works only with `arm-none-eabi-gcc` on `PATH` (`cmake/gcc-arm-none-eabi.cmake`); GitHub Actions is the authoritative build.
-- `compile-app.sh` builds the overlay apps under `App/apps/` for Labs; it is not needed for the Fusion release.
+- `compile-app.sh` builds the overlay apps under `App/apps/`; Fusion loads them from the external-flash app pool, so building the firmware release does not link them in.
 
 ## Code layout
 - Reset entry `Core/Src/main.c` calls `Main()` in `App/main.c`, which initializes hardware/settings and runs the `APP_Update` / `APP_TimeSlice10ms` / `APP_TimeSlice500ms` loop. `App/app/main.c` is the main-VFO screen, not the entry point.
@@ -26,7 +26,7 @@
 - Simple persistent byte settings are declared in `App/app/menu_settings.def` (included by `App/app/menu.c`); add new ones there and in the matching load/save code.
 - `App/CMakeLists.txt` is the complete build source list; a new `.c` file does nothing until added there, normally via `enable_feature(FLAG ...)`. Preset defaults are in `CMakePresets.json`.
 - `App/driver/bk4829.c` (sic) is the live BK4819 driver. `App/driver/bk4819.c`, `adc.c`, `aes.c`, `eeprom.c`, `flash.c`, and `spi.c` are unbuilt DP32-era leftovers; editing them has no effect. Live storage paths are `py25q16.c`, `eeprom_compat.c`, and `mb_flash.c` (Multiboot).
-- `App/apps/` contains overlay applications used by Labs; do not wire them into the Fusion build by accident.
+- `App/apps/` contains overlay applications loaded from the external-flash app pool by Fusion; do not wire them into the firmware build by accident.
 
 ## Chinese UI / font
 - Chinese text is two bytes per glyph: `<0x7F><0x20 + index>`, index `0..127`. The renderer does not decode UTF-8, so raw Chinese in a string literal renders as garbage. UI strings must use the generated `CN_C<codepoint>` macros (e.g. `CN_C4E2D` = 中); each expands to TWO char initializer elements.
@@ -39,6 +39,7 @@
 - Submenu value tables are fixed-width 2D arrays tagged `FW_ASSET` (read via `FW_ASSETS_STRCPY`, never dereferenced directly). A Chinese entry must be an **inline brace row** of `CN_C` macros (`{CN_C7528, CN_C6237, 0}`) inside the table — separate `_XXX[]` arrays can't be referenced, and any pointer into internal flash would be unreadable once the table lives in external flash.
 - The side-function label table (`gSubMenu_SIDEFUNCTIONS`) is built from the `SIDEFUNCTION_NAMES` macro: each Chinese row must be wrapped in a single-token macro (e.g. `#define SIDE_NAME_FLASHLIGHT {CN_C624B, CN_C7535, 0}`) because commas inside braces would split the macro's arguments.
 - The side-function action picker renders labels with the big font because Chinese glyphs need two framebuffer rows.
+- `MyCall` is a text editor, not a translated submenu value: the callsign itself stays ASCII; the empty value is shown as `无` through an asset string table (`gMyCallNone`). `AprsRx`, `AprsAk`, `AprsBn` and `RfLog` use the English `OFF`/`ON` table; their menu names and `CAL` stay English.
 
 ## Persistence
 - `App/settings.c` manually packs/unpacks settings into fixed PY25Q16 flash addresses; it is not a raw struct dump. Adding a setting means updating both the load and save paths; use `App/app/menu_settings.def` for simple byte settings.

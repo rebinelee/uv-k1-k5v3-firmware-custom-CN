@@ -6,19 +6,19 @@
 
 ## Documentation
 - User-facing docs (the Chinese README section, release notes, PR descriptions) use plain Markdown: no decorative emoji in headings, bullets or links. The upstream English section of `README.md`, including its donation thanks, is kept as-is.
-- Release assets follow upstream naming and include the version: `f4hwn.<edition>.<version>.bin`, for example `f4hwn.fusion.v7.0.0-cn.bin`. Build outputs stay `f4hwn.fusion.bin`; rename only when uploading a release.
+- Release assets follow upstream naming and include the version: `f4hwn.<edition>.<version>.bin`, for example `f4hwn.fusion.v8.0.0-cn.bin`. Build outputs stay `f4hwn.fusion.bin`; rename only when uploading a release.
 - Release notes are written in Chinese and follow the existing structure: summary, change list, verification results (CI build and flash/RAM use), and artifact names.
 
 ## Build and verification
 - Compilation is normally done by the GitHub Actions workflow `Build Firmware` (`.github/workflows/main.yml`), not in the local workspace.
 - The workflow triggers on push/PR to `main`, runs `./compile-firmware.sh Fusion`, and uploads artifact `f4hwn-fusion-cn-firmware` containing `f4hwn.fusion.bin` and `f4hwn.fusion.hex`.
 - Download a run's artifact from the Actions page or with `gh run download <run-id> -n f4hwn-fusion-cn-firmware`.
-- There are no unit tests or test target; a successful firmware build is the verification.
+- There are no unit tests or test target. CI is the verification: `gen_cn_ext.py --verify --dump-cells`, the host `gcc` build/run/diff of `tools/font-source/cn_decode_test.c` against `App/font_cn.c`, the Fusion firmware build, and the asset-pack budget check (`f4hwn.fusion.assets.bin` <= 13,384 B). `compile-firmware.sh` runs only the firmware build.
 - Local reproduction: `./compile-firmware.sh Fusion` (Docker + Bash, ARM GCC 13.3.rel1; first run builds image `uvk1-uvk5v3`). The old `compile-with-docker.sh` only forwards to the new script.
-- Presets: `Custom`, `Fusion`, `Service`, `All` (upstream v7.0.0 collapsed the old Transfer/FieldOps/Labs/Max presets). `Fusion` is the default and the release build; `All` builds Custom, Fusion and Service.
+- Presets: `Custom`, `Fusion`, `All` (upstream v8.0.0 removed the Service edition; `All` currently builds `Fusion` only). `Fusion` is the default and the release build.
 - Outputs are `build/<Preset>/<TARGET>.{elf,image.bin,assets.bin,bin,hex,map}`. With assets enabled, the release `.bin` = firmware image + asset pack (`-R .fw_assets` objcopy plus `cmake/pack_fw_assets.py`); `.hex` is the internal image ONLY (no text assets — flashing it alone gives blank menus). Users must flash the `.bin` with UV Studio, which writes the asset zone too.
 - Direct CMake works only with `arm-none-eabi-gcc` on `PATH` (`cmake/gcc-arm-none-eabi.cmake`); GitHub Actions is the authoritative build.
-- `compile-app.sh` builds the overlay apps under `App/apps/` for Labs; it is not needed for the Fusion release.
+- `compile-app.sh` builds the overlay apps under `App/apps/`; Fusion loads them from the external-flash app pool, so building the firmware release does not link them in.
 
 ## Code layout
 - Reset entry `Core/Src/main.c` calls `Main()` in `App/main.c`, which initializes hardware/settings and runs the `APP_Update` / `APP_TimeSlice10ms` / `APP_TimeSlice500ms` loop. `App/app/main.c` is the main-VFO screen, not the entry point.
@@ -26,19 +26,21 @@
 - Simple persistent byte settings are declared in `App/app/menu_settings.def` (included by `App/app/menu.c`); add new ones there and in the matching load/save code.
 - `App/CMakeLists.txt` is the complete build source list; a new `.c` file does nothing until added there, normally via `enable_feature(FLAG ...)`. Preset defaults are in `CMakePresets.json`.
 - `App/driver/bk4829.c` (sic) is the live BK4819 driver. `App/driver/bk4819.c`, `adc.c`, `aes.c`, `eeprom.c`, `flash.c`, and `spi.c` are unbuilt DP32-era leftovers; editing them has no effect. Live storage paths are `py25q16.c`, `eeprom_compat.c`, and `mb_flash.c` (Multiboot).
-- `App/apps/` contains overlay applications used by Labs; do not wire them into the Fusion build by accident.
+- `App/apps/` contains overlay applications loaded from the external-flash app pool by Fusion; do not wire them into the firmware build by accident.
 
 ## Chinese UI / font
 - Chinese text is two bytes per glyph: `<0x7F><0x20 + index>`, index `0..127`. The renderer does not decode UTF-8, so raw Chinese in a string literal renders as garbage. UI strings must use the generated `CN_C<codepoint>` macros (e.g. `CN_C4E2D` = 中); each expands to TWO char initializer elements.
 - The 128-slot CN font is stored bounding-box packed: `gFontCN_Data` (records) plus `gFontCN_Offset` (`uint16[129]`) are tagged `FW_ASSET`, like the English fonts. In asset builds they are copied to the external flash asset zone and must only be read through `FW_ASSETS_Read`, wrapped in `FONT_CN_LoadGlyph()` which decodes the 32-byte cell; in Custom (no assets) they are internal `const` arrays read with `memcpy`. Never dereference the packed arrays directly. The 128 source rows in `font_cn.c` are text only (inside `#if 0`) and are not compiled. Index bytes are always `>= 0x20`, so `strlen` and the menu line scanners (`String[i] >= 32`) stay valid; `0x80..0xFF` no longer mean anything on their own.
 - A Chinese glyph occupies two bytes in a row: grow fixed-width `gSubMenu_*[][W]` tables and any `char buf[sizeof(row)]` accordingly. Never hand-type the `0x7F`/index pair; never use `CN_C*` as an expression, array index or function argument (initializer rows only, and do not wrap the macro in parentheses).
 - Never put glyph index bytes in channel names or other byte-scanned fields (`rxtx_log.c`, `app_overlay.c` truncate on bytes `< 127`); menu tables only.
-- Treat `App/font_cn.h` / `font_cn.c` as the glyph source of truth and `tools/font-source/gen_cn_ext.py` as the generator. Read the four rules at the top of `font_cn.h` and `tools/font-source/README.md` before adding or changing a glyph: extract from `tools/font-source/wenquanyi_11pt.pcf` via `pcf2bdf`, never render with PIL/another engine, and do not vertically center. The generator refuses to write anything unless its 中/号 byte-for-byte self-check passes. After changing source rows, regenerate the packed region with `--repack --write`; `--verify` (CI runs it) round-trips the packed table against the source rows, checks that every `CN_C` macro points at a non-empty slot holding the character its name encodes, and rejects glyph data with no macro.
+- Treat `App/font_cn.h` / `font_cn.c` as the glyph source of truth and `tools/font-source/gen_cn_ext.py` as the generator. Read the four rules at the top of `font_cn.h` and `tools/font-source/README.md` before adding or changing a glyph: extract from `tools/font-source/wenquanyi_11pt.pcf` via `pcf2bdf`, never render with PIL/another engine, and do not vertically center. The generator's `--check`/`--add` paths refuse to proceed unless its 中/号 byte-for-byte self-check passes; `--repack` validates source rows, packed data and macros without `pcf2bdf`. After changing source rows, regenerate the packed region with `--repack --write`; `--verify` (CI runs it) round-trips the packed table against the source rows, checks that every `CN_C` macro points at a non-empty slot holding the character its name encodes, and rejects glyph data with no macro.
 - Glyph indices are encoded in the `CN_Cxxxx` macros: adding a glyph assigns a new index; never reorder or renumber existing ones casually.
 - Main menu names and category names stay English; submenu values are Chinese. Since v7.0.0 menu names come from `App/ui/menu_list.def` (included twice by `ui/menu.c` to build `MenuListId[]` and the asset-backed `MenuListName[][MENU_NAME_SIZE]`, `MENU_NAME_SIZE` 7); `\n` in submenu strings means a new display line.
 - Submenu value tables are fixed-width 2D arrays tagged `FW_ASSET` (read via `FW_ASSETS_STRCPY`, never dereferenced directly). A Chinese entry must be an **inline brace row** of `CN_C` macros (`{CN_C7528, CN_C6237, 0}`) inside the table — separate `_XXX[]` arrays can't be referenced, and any pointer into internal flash would be unreadable once the table lives in external flash.
 - The side-function label table (`gSubMenu_SIDEFUNCTIONS`) is built from the `SIDEFUNCTION_NAMES` macro: each Chinese row must be wrapped in a single-token macro (e.g. `#define SIDE_NAME_FLASHLIGHT {CN_C624B, CN_C7535, 0}`) because commas inside braces would split the macro's arguments.
 - The side-function action picker renders labels with the big font because Chinese glyphs need two framebuffer rows.
+- `MyCall` is a text editor, not a translated submenu value: the callsign itself stays ASCII; the empty value is shown as `无` through an asset string table (`gMyCallNone`). `AprsRx`, `AprsAk`, `AprsBn` and `RfLog` use the English `OFF`/`ON` table; their menu names and `CAL` stay English.
+- Small-font 3x5 output (including the main-screen RX audio-profile badge in `App/ui/main.c`) must use ASCII tables such as `gSubMenu_SET_AUD_FM_STATUS` / `gSubMenu_SET_AUD_AM_STATUS`; never pass Chinese asset tables to `GUI_DisplaySmallest`, because `gFont3x5` only covers ASCII (0x7F is the plus-minus glyph).
 
 ## Persistence
 - `App/settings.c` manually packs/unpacks settings into fixed PY25Q16 flash addresses; it is not a raw struct dump. Adding a setting means updating both the load and save paths; use `App/app/menu_settings.def` for simple byte settings.
